@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="Selskabslojer.Api.Tests/Selskabslojer.Api.Tests.csproj" />
+  <Project Path="Selskabslojer.Api/Selskabslojer.Api.csproj" />
+  <Project Path="Selskabslojer.Contracts/Selskabslojer.Contracts.csproj" />
+  <Project Path="Selskabslojer.Games.XorY.Tests/Selskabslojer.Games.XorY.Tests.csproj" />
+  <Project Path="Selskabslojer.Games.XorY/Selskabslojer.Games.XorY.csproj" />
+  <Project Path="Selskabslojer.Infrastructure/Selskabslojer.Infrastructure.csproj" />
+</Solution>
