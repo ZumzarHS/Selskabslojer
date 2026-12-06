@@ -8,22 +8,21 @@ Backend architecture and initial domain model.
 - Requirements documented.
 - System design documented.
 - Backend solution initialized.
+- Backend restructured into Platform and game modules.
 - Frontend project initialized.
 - PostgreSQL configured.
 - EF Core configured.
+- AppDbContext and PostgreSQL service registration configured in Platform.Infrastructure.
 - Database connection tested.
 - Initial Copilot instructions created.
 
 ## In Progress
-- Restructuring the backend into Platform and Game modules.
 - Finalizing the initial domain model.
 
 ## Next Steps
-1. Restructure the backend solution according to `docs/system-design.md`.
-2. Implement Game, GameSession and SessionMember.
-3. Configure AppDbContext in Platform.Infrastructure.
-4. Create the initial EF Core migration.
-5. Add seed data for X or Y.
+1. Implement Game, GameSession and SessionMember.
+2. Create the initial EF Core migration.
+3. Add seed data for X or Y.
 
 ## Known Issues
 - None currently.

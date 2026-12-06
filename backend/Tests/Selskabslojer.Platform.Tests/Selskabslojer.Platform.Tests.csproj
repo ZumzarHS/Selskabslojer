@@ -19,7 +19,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Selskabslojer.Api\Selskabslojer.Api.csproj" />
+    <ProjectReference Include="..\..\Platform\Selskabslojer.Platform.Domain\Selskabslojer.Platform.Domain.csproj" />
+    <ProjectReference Include="..\..\Platform\Selskabslojer.Platform.Application\Selskabslojer.Platform.Application.csproj" />
+    <ProjectReference Include="..\..\Platform\Selskabslojer.Platform.Infrastructure\Selskabslojer.Platform.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

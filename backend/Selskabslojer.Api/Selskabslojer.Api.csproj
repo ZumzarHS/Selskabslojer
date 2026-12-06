@@ -12,9 +12,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Selskabslojer.Contracts\Selskabslojer.Contracts.csproj" />
-    <ProjectReference Include="..\Selskabslojer.Games.XorY\Selskabslojer.Games.XorY.csproj" />
-    <ProjectReference Include="..\Selskabslojer.Infrastructure\Selskabslojer.Infrastructure.csproj" />
+    <ProjectReference Include="..\Platform\Selskabslojer.Platform.Application\Selskabslojer.Platform.Application.csproj" />
+    <ProjectReference Include="..\Platform\Selskabslojer.Platform.Infrastructure\Selskabslojer.Platform.Infrastructure.csproj" />
+    <ProjectReference Include="..\Games\XorY\Selskabslojer.Games.XorY\Selskabslojer.Games.XorY.csproj" />
   </ItemGroup>
 
 </Project>

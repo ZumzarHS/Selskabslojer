@@ -1,7 +1,7 @@
 ﻿
 using Microsoft.EntityFrameworkCore;
 
-namespace Selskabslojer.Infrastructure.Persistence;
+namespace Selskabslojer.Platform.Infrastructure.Persistence;
 
 public class AppDbContext(DbContextOptions<AppDbContext> options)
     : DbContext(options)

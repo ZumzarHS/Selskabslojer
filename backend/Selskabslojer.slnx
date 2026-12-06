@@ -1,8 +1,10 @@
 <Solution>
-  <Project Path="Selskabslojer.Api.Tests/Selskabslojer.Api.Tests.csproj" />
   <Project Path="Selskabslojer.Api/Selskabslojer.Api.csproj" />
-  <Project Path="Selskabslojer.Contracts/Selskabslojer.Contracts.csproj" />
-  <Project Path="Selskabslojer.Games.XorY.Tests/Selskabslojer.Games.XorY.Tests.csproj" />
-  <Project Path="Selskabslojer.Games.XorY/Selskabslojer.Games.XorY.csproj" />
-  <Project Path="Selskabslojer.Infrastructure/Selskabslojer.Infrastructure.csproj" />
+  <Project Path="Platform/Selskabslojer.Platform.Domain/Selskabslojer.Platform.Domain.csproj" />
+  <Project Path="Platform/Selskabslojer.Platform.Application/Selskabslojer.Platform.Application.csproj" />
+  <Project Path="Platform/Selskabslojer.Platform.Infrastructure/Selskabslojer.Platform.Infrastructure.csproj" />
+  <Project Path="Platform/Selskabslojer.Platform.Contracts/Selskabslojer.Platform.Contracts.csproj" />
+  <Project Path="Games/XorY/Selskabslojer.Games.XorY/Selskabslojer.Games.XorY.csproj" />
+  <Project Path="Tests/Selskabslojer.Platform.Tests/Selskabslojer.Platform.Tests.csproj" />
+  <Project Path="Tests/Selskabslojer.Games.XorY.Tests/Selskabslojer.Games.XorY.Tests.csproj" />
 </Solution>

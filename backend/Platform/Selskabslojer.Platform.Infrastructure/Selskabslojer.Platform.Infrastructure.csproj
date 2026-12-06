@@ -14,4 +14,9 @@
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Selskabslojer.Platform.Application\Selskabslojer.Platform.Application.csproj" />
+    <ProjectReference Include="..\Selskabslojer.Platform.Domain\Selskabslojer.Platform.Domain.csproj" />
+  </ItemGroup>
+
 </Project>

@@ -1,4 +1,4 @@
-﻿namespace Selskabslojer.Api.Tests;
+namespace Selskabslojer.Platform.Tests;
 
 public class UnitTest1
 {

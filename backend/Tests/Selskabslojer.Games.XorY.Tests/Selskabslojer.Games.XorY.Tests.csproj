@@ -19,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Selskabslojer.Games.XorY\Selskabslojer.Games.XorY.csproj" />
+    <ProjectReference Include="..\..\Games\XorY\Selskabslojer.Games.XorY\Selskabslojer.Games.XorY.csproj" />
   </ItemGroup>
 
 </Project>
