@@ -1,7 +1,7 @@
 # Development Status
 
 ## Current Phase
-Backend foundation and database setup.
+Backend architecture and initial domain model.
 
 ## Completed
 - GitHub repository created.
@@ -12,16 +12,17 @@ Backend foundation and database setup.
 - PostgreSQL configured.
 - EF Core configured.
 - Database connection tested.
+- Initial Copilot instructions created.
 
 ## In Progress
-- Designing the initial database model.
-- Implementing Game, GameSession and SessionPlayer.
+- Restructuring the backend into Platform and Game modules.
+- Finalizing the initial domain model.
 
 ## Next Steps
-1. Finalize entity placement and domain structure.
-2. Implement initial entities.
-3. Configure AppDbContext.
-4. Create initial EF Core migration.
+1. Restructure the backend solution according to `docs/system-design.md`.
+2. Implement Game, GameSession and SessionMember.
+3. Configure AppDbContext in Platform.Infrastructure.
+4. Create the initial EF Core migration.
 5. Add seed data for X or Y.
 
 ## Known Issues

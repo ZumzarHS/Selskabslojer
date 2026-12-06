@@ -12,19 +12,25 @@ Selskabsløjer is a web platform for creating, sharing and playing party games.
 - Real-time communication: SignalR
 
 ## Architecture
-- Modular Monolith
-- Vertical Slice Architecture
-- Game modules are independent of each other's internal implementation.
-- Shared functionality belongs in the platform.
+- Modular Monolith with Vertical Slice Architecture.
+- The backend consists of the API, Platform and independent Game modules.
+- Platform is responsible for shared platform functionality, including games, sessions and session members.
+- Each Game module owns its configuration, state, rules, actions and progression.
+- Game modules must not depend on each other's internal implementation.
+- Game modules must not reference Platform.Domain or Platform.Infrastructure.
+- Communication between Platform and Game modules must use shared contracts.
+- Platform.Domain must not depend on Application, Infrastructure or Game modules.
+- Platform.Infrastructure handles database access and persistence.
+- Api acts as the composition root and registers the platform and game modules.
 - Backend is authoritative for game sessions, game state and player actions.
-- Do not introduce microservices.
+- Do not introduce microservices or a separate Common project without a concrete need.
 
 ## Development Guidelines
 - Use English for code, names, comments and identifiers.
 - Keep documentation in Danish.
 - Prefer simple solutions over unnecessary abstractions.
 - Do not introduce functionality outside the current scope without discussing it first.
-- Follow the existing project structure and conventions.
+- Follow the project structure and dependency rules defined in `docs/system-design.md`.
 - Do not add NuGet/npm packages without a clear reason.
 - Do not modify unrelated files.
 
