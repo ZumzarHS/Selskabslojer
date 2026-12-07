@@ -10,6 +10,8 @@ public static class PlatformInfrastructureServiceCollectionExtensions
         this IServiceCollection services,
         string? connectionString)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
+
         services.AddDbContext<AppDbContext>(options =>
             options.UseNpgsql(connectionString));
 

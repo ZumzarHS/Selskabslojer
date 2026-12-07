@@ -1,28 +1,25 @@
-# Development Status
+# Udviklingsstatus
 
-## Current Phase
-Backend architecture and initial domain model.
+## Nuværende fase
+Backendarkitektur og indledende domænemodel.
 
-## Completed
-- GitHub repository created.
-- Requirements documented.
-- System design documented.
-- Backend solution initialized.
-- Backend restructured into Platform and game modules.
-- Frontend project initialized.
-- PostgreSQL configured.
-- EF Core configured.
-- AppDbContext and PostgreSQL service registration configured in Platform.Infrastructure.
-- Database connection tested.
-- Initial Copilot instructions created.
+## Afsluttet
+- GitHub-repository oprettet.
+- Krav og systemdesign dokumenteret.
+- Backendløsning og frontendprojekt oprettet.
+- Backend opdelt i Platform og selvstændige spilmoduler.
+- PostgreSQL og EF Core konfigureret.
+- AppDbContext og PostgreSQL-registrering konfigureret i Platform.Infrastructure.
+- Indledende domænemodel implementeret for Game, GameSession og SessionMember.
+- Tests tilføjet for domæneregler, sessionsforløb, medlemsforbindelser og EF Core-modellen.
+- Indledende Copilot-instruktioner oprettet.
 
-## In Progress
-- Finalizing the initial domain model.
+## I gang
+- Forberedelse af første EF Core-migration.
 
-## Next Steps
-1. Implement Game, GameSession and SessionMember.
-2. Create the initial EF Core migration.
-3. Add seed data for X or Y.
+## Næste skridt
+1. Opret den indledende EF Core-migration.
+2. Tilføj seeddata for X or Y.
 
-## Known Issues
-- None currently.
+## Kendte problemer
+- Ingen.
