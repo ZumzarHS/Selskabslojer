@@ -1,4 +1,6 @@
+using Selskabslojer.Games.XorY.SeedData;
 using Selskabslojer.Platform.Infrastructure;
+using Selskabslojer.Platform.Infrastructure.Persistence.Seed;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,6 +12,8 @@ builder.Services.AddPlatformInfrastructure(
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
+
+await app.Services.SeedPlatformDataAsync([XorYGameSeed.Create()]);
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

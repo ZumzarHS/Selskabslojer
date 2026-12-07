@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Selskabslojer.Platform.Application\Selskabslojer.Platform.Application.csproj" />
+    <ProjectReference Include="..\Selskabslojer.Platform.Contracts\Selskabslojer.Platform.Contracts.csproj" />
     <ProjectReference Include="..\Selskabslojer.Platform.Domain\Selskabslojer.Platform.Domain.csproj" />
   </ItemGroup>
 

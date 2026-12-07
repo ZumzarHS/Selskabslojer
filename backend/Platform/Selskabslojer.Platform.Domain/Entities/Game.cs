@@ -32,7 +32,24 @@ public class Game
         JsonElement configuration,
         GameVisibility visibility,
         DateTime createdAtUtc)
+        : this(Guid.NewGuid(), title, description, templateKey, configuration, visibility, createdAtUtc)
     {
+    }
+
+    public Game(
+        Guid id,
+        string title,
+        string description,
+        string templateKey,
+        JsonElement configuration,
+        GameVisibility visibility,
+        DateTime createdAtUtc)
+    {
+        if (id == Guid.Empty)
+        {
+            throw new ArgumentException("Game ID cannot be empty.", nameof(id));
+        }
+
         ArgumentException.ThrowIfNullOrWhiteSpace(title);
         ArgumentNullException.ThrowIfNull(description);
         ArgumentException.ThrowIfNullOrWhiteSpace(templateKey);
@@ -43,7 +60,7 @@ public class Game
             throw new ArgumentOutOfRangeException(nameof(visibility));
         }
 
-        Id = Guid.NewGuid();
+        Id = id;
         Title = title;
         Description = description;
         TemplateKey = templateKey;
