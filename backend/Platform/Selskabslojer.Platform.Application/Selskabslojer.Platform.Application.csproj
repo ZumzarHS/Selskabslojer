@@ -17,7 +17,6 @@
 
   <ItemGroup>
     <Folder Include="Features\Games\GetPublicGames\" />
-    <Folder Include="Features\Sessions\JoinSession\" />
   </ItemGroup>
 
 </Project>

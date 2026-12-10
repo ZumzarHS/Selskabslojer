@@ -11,6 +11,9 @@ var builder = WebApplication.CreateBuilder(args);
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
 builder.Services.AddPlatformApplication();
 builder.Services.AddPlatformInfrastructure(
     builder.Configuration.GetConnectionString("DefaultConnection"));
@@ -24,11 +27,14 @@ await app.Services.SeedPlatformDataAsync([XorYGameSeed.Create()]);
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+   // app.MapOpenApi();
+    app.UseSwagger();
+    app.UseSwaggerUI();
 }
 
 app.UseHttpsRedirection();
 
 app.MapCreateSessionEndpoint();
+app.MapJoinSessionEndpoint();
 
 app.Run();

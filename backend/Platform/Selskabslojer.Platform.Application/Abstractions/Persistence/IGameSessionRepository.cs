@@ -11,4 +11,12 @@ public interface IGameSessionRepository
     Task AddAsync(
         GameSession session,
         CancellationToken cancellationToken = default);
+
+    Task UpdateAsync(
+        GameSession session,
+        CancellationToken cancellationToken = default);
+
+    Task<GameSession?> GetBySessionCodeAsync(
+        string sessionCode,
+        CancellationToken cancellationToken = default);
 }

@@ -24,4 +24,22 @@ public sealed class GameSessionRepository(AppDbContext context)
         await context.GameSessions.AddAsync(session, cancellationToken);
         await context.SaveChangesAsync(cancellationToken);
     }
+
+    public async Task UpdateAsync(
+        GameSession session,
+        CancellationToken cancellationToken = default)
+    {
+            await context.SaveChangesAsync(cancellationToken);
+    }
+
+    public Task<GameSession?> GetBySessionCodeAsync(
+        string sessionCode,
+        CancellationToken cancellationToken = default)
+        {
+            return context.GameSessions
+                .Include(session => session.Members)
+                .FirstOrDefaultAsync(
+                    session => session.SessionCode == sessionCode,
+                    cancellationToken);
+        }
 }

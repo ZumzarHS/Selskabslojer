@@ -1,5 +1,4 @@
-﻿
-using System.Text.Json;
+﻿using System.Text.Json;
 using Selskabslojer.Platform.Application.Abstractions.Games;
 using Selskabslojer.Platform.Application.Abstractions.Persistence;
 using Selskabslojer.Platform.Application.Abstractions.Security;
@@ -9,6 +8,7 @@ using Selskabslojer.Platform.Application.Features.Sessions.CreateSession;
 using Selskabslojer.Platform.Contracts.Games;
 using Selskabslojer.Platform.Domain.Entities;
 using Selskabslojer.Platform.Domain.Enums;
+using Selskabslojer.Platform.Tests.Fakes;
 
 namespace Selskabslojer.Platform.Tests.Application.Features.Sessions;
 
@@ -174,31 +174,6 @@ public sealed class CreateSessionCommandHandlerTests
         {
             return Task.FromResult(
                 game?.Id == gameId ? game : null);
-        }
-    }
-
-    private sealed class FakeGameSessionRepository(
-        IEnumerable<bool>? codeExists = null) : IGameSessionRepository
-    {
-        private readonly Queue<bool> _codeExists =
-            new(codeExists ?? []);
-
-        public GameSession? AddedSession { get; private set; }
-
-        public Task<bool> SessionCodeExistsAsync(
-            string sessionCode,
-            CancellationToken cancellationToken = default)
-        {
-            return Task.FromResult(
-                _codeExists.Count > 0 && _codeExists.Dequeue());
-        }
-
-        public Task AddAsync(
-            GameSession session,
-            CancellationToken cancellationToken = default)
-        {
-            AddedSession = session;
-            return Task.CompletedTask;
         }
     }
 
