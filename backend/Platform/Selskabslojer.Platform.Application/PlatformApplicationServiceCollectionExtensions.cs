@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Selskabslojer.Platform.Application.Features.Sessions.CreateSession;
 using Selskabslojer.Platform.Application.Features.Sessions.JoinSession;
+using Selskabslojer.Platform.Application.Features.Sessions.GetSession;
 
 namespace Selskabslojer.Platform.Application;
 
@@ -11,6 +12,7 @@ public static class PlatformApplicationServiceCollectionExtensions
     {
         services.AddScoped<CreateSessionCommandHandler>();
         services.AddScoped<JoinSessionCommandHandler>();
+        services.AddScoped<GetSessionQueryHandler>();
 
         return services;
     }

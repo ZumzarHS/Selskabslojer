@@ -1,6 +1,7 @@
 ﻿using Selskabslojer.Api.Common;
-using Selskabslojer.Api.Endpoints.Sessions.JoinSession;
 using Selskabslojer.Platform.Application.Features.Sessions.JoinSession;
+
+namespace Selskabslojer.Api.Endpoints.Sessions.JoinSession;
 
 public static class JoinSessionEndpoint
 {

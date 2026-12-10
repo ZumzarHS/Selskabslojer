@@ -1,6 +1,7 @@
 ﻿using Selskabslojer.Api.Common;
-using Selskabslojer.Api.Endpoints.Sessions.CreateSession;
 using Selskabslojer.Platform.Application.Features.Sessions.CreateSession;
+
+namespace Selskabslojer.Api.Endpoints.Sessions.CreateSession;
 
 public static class CreateSessionEndpoint
 {

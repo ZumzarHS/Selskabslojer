@@ -1,3 +1,6 @@
+using Selskabslojer.Api.Endpoints.Sessions.CreateSession;
+using Selskabslojer.Api.Endpoints.Sessions.GetSession;
+using Selskabslojer.Api.Endpoints.Sessions.JoinSession;
 using Selskabslojer.Api.Games;
 using Selskabslojer.Games.XorY.SeedData;
 using Selskabslojer.Platform.Application;
@@ -36,5 +39,6 @@ app.UseHttpsRedirection();
 
 app.MapCreateSessionEndpoint();
 app.MapJoinSessionEndpoint();
+app.MapGetSessionEndpoint();
 
 app.Run();
