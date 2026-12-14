@@ -2,6 +2,11 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\Platform\Selskabslojer.Platform.Contracts\Selskabslojer.Platform.Contracts.csproj" />
+	<ProjectReference Include="..\..\..\Platform\Selskabslojer.Platform.Application\Selskabslojer.Platform.Application.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Models\" />
   </ItemGroup>
 
   <PropertyGroup>

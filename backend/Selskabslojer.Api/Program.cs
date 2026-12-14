@@ -1,7 +1,9 @@
 using Selskabslojer.Api.Endpoints.Sessions.CreateSession;
 using Selskabslojer.Api.Endpoints.Sessions.GetSession;
 using Selskabslojer.Api.Endpoints.Sessions.JoinSession;
+using Selskabslojer.Api.Endpoints.Sessions.StartSession;
 using Selskabslojer.Api.Games;
+using Selskabslojer.Games.XorY;
 using Selskabslojer.Games.XorY.SeedData;
 using Selskabslojer.Platform.Application;
 using Selskabslojer.Platform.Application.Abstractions.Games;
@@ -22,6 +24,7 @@ builder.Services.AddPlatformInfrastructure(
     builder.Configuration.GetConnectionString("DefaultConnection"));
 
 builder.Services.AddSingleton<IGameTemplateRegistry, GameTemplateRegistry>();
+builder.Services.AddScoped<IGameModule, XorYGameModule>();
 
 var app = builder.Build();
 
@@ -40,5 +43,6 @@ app.UseHttpsRedirection();
 app.MapCreateSessionEndpoint();
 app.MapJoinSessionEndpoint();
 app.MapGetSessionEndpoint();
+app.MapStartSessionEndpoint();
 
 app.Run();

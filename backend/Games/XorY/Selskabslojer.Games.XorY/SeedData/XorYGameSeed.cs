@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Selskabslojer.Platform.Contracts.Games;
+using Selskabslojer.Games.XorY.Configuration;
 
 namespace Selskabslojer.Games.XorY.SeedData;
 
@@ -32,14 +33,4 @@ public static class XorYGameSeed
             "xor-y",
             JsonSerializer.SerializeToElement(configuration, SerializerOptions));
     }
-
-    private sealed record XorYConfiguration(
-    string OptionX,
-    string OptionY,
-    IReadOnlyList<XorYQuestion> Questions);
-
-    private sealed record XorYQuestion(
-        string Text,
-        string CorrectAnswer,
-        string? Explanation = null);
 }
