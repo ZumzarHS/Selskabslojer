@@ -1,4 +1,5 @@
 using Selskabslojer.Api.Endpoints.Sessions.CreateSession;
+using Selskabslojer.Api.Endpoints.Sessions.GetGameState;
 using Selskabslojer.Api.Endpoints.Sessions.GetSession;
 using Selskabslojer.Api.Endpoints.Sessions.JoinSession;
 using Selskabslojer.Api.Endpoints.Sessions.StartSession;
@@ -44,5 +45,6 @@ app.MapCreateSessionEndpoint();
 app.MapJoinSessionEndpoint();
 app.MapGetSessionEndpoint();
 app.MapStartSessionEndpoint();
+app.MapGetGameStateEndpoint();
 
 app.Run();

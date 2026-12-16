@@ -9,4 +9,9 @@ public static class XorYGameErrors
             "XorY.InvalidConfiguration",
             "The X or Y game configuration is invalid.",
             ErrorType.Validation);
+    public static readonly Error InvalidState =
+        new(
+            "XorY.InvalidState",
+            "The X or Y game state is invalid.",
+            ErrorType.Validation);
 }

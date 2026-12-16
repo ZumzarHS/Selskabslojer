@@ -171,14 +171,4 @@ public sealed class JoinSessionCommandHandlerTests
 
         return (handler, session, repository);
     }
-
-    private sealed class FakeSessionAccessTokenService : ISessionAccessTokenService
-    {
-        public SessionAccessToken Generate()
-        {
-            return new SessionAccessToken(
-                "raw-access-token",
-                "hashed-access-token");
-        }
-    }
 }

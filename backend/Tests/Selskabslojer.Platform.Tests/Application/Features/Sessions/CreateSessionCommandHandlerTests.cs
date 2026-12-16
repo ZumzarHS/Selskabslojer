@@ -49,7 +49,7 @@ public sealed class CreateSessionCommandHandlerTests
         Assert.True(result.IsSuccess);
 
         Assert.Equal("FREE22", result.Value.SessionCode);
-        Assert.Equal("test-access-token", result.Value.HostAccessToken);
+        Assert.Equal("raw-access-token", result.Value.HostAccessToken);
 
         Assert.NotNull(sessionRepository.AddedSession);
 
@@ -61,7 +61,7 @@ public sealed class CreateSessionCommandHandlerTests
 
         Assert.Equal(SessionMemberRole.Host, host.Role);
         Assert.Equal("Test Host", host.DisplayName);
-        Assert.Equal("test-token-hash", host.TokenHash);
+        Assert.Equal("hashed-access-token", host.TokenHash);
 
         Assert.Equal(2, codeGenerator.GenerateCalls);
     }
@@ -198,17 +198,6 @@ public sealed class CreateSessionCommandHandlerTests
             GenerateCalls++;
 
             return _codes.Dequeue();
-        }
-    }
-
-    private sealed class FakeSessionAccessTokenService
-        : ISessionAccessTokenService
-    {
-        public SessionAccessToken Generate()
-        {
-            return new SessionAccessToken(
-                "test-access-token",
-                "test-token-hash");
         }
     }
 }

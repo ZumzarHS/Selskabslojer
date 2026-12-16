@@ -10,4 +10,10 @@ public interface IGameModule
     Result<JsonElement> Initialize(
         JsonElement configuration,
         IReadOnlyCollection<GamePlayer> players);
+
+    Result<JsonElement> GetGameView(
+       JsonElement configuration,
+       JsonElement state,
+       GamePlayer player,
+       IReadOnlyCollection<GamePlayer> players);
 }

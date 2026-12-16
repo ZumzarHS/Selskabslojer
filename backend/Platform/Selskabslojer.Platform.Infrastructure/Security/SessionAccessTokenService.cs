@@ -16,11 +16,13 @@ public sealed class SessionAccessTokenService : ISessionAccessTokenService
             .Replace('+', '-')
             .Replace('/', '_');
 
+        return new SessionAccessToken(token, Hash(token));
+    }
+    public string Hash(string token)
+    {
         var hashBytes = SHA256.HashData(
             Encoding.UTF8.GetBytes(token));
 
-        var tokenHash = Convert.ToHexString(hashBytes);
-
-        return new SessionAccessToken(token, tokenHash);
+        return Convert.ToHexString(hashBytes);
     }
 }
