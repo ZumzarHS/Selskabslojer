@@ -8,7 +8,7 @@ using System.Text.Json;
 namespace Selskabslojer.Games.XorY.Actions;
 public static class SubmitAnswer
 {
-    public static Result<JsonElement> Execute(
+    public static Result<GameActionResult> Execute(
         JsonElement configuration,
         JsonElement state,
         GamePlayer player,
@@ -20,19 +20,19 @@ public static class SubmitAnswer
             XorYGameSerializer.DeserializeConfiguration(configuration);
 
         if (configurationResult.IsFailure)
-            return Result<JsonElement>.Failure(configurationResult.Error);
+            return Result<GameActionResult>.Failure(configurationResult.Error);
 
         var stateResult =
             XorYGameSerializer.DeserializeState(state);
 
         if (stateResult.IsFailure)
-            return Result<JsonElement>.Failure(stateResult.Error);
+            return Result<GameActionResult>.Failure(stateResult.Error);
 
         var payloadResult =
             XorYGameSerializer.DeserializeSubmitAnswerPayload(payload);
 
         if (payloadResult.IsFailure)
-            return Result<JsonElement>.Failure(payloadResult.Error);
+            return Result<GameActionResult>.Failure(payloadResult.Error);
 
         var submitAnswerPayload = payloadResult.Value;
 
@@ -45,30 +45,30 @@ public static class SubmitAnswer
             XorYGameValidator.ValidateConfiguration(gameConfiguration);
 
         if (configurationValidation.IsFailure)
-            return Result<JsonElement>.Failure(configurationValidation.Error);
+            return Result<GameActionResult>.Failure(configurationValidation.Error);
 
         var stateValidation =
             XorYGameValidator.ValidateState(gameState, gameConfiguration);
 
         if (stateValidation.IsFailure)
-            return Result<JsonElement>.Failure(stateValidation.Error);
+            return Result<GameActionResult>.Failure(stateValidation.Error);
 
         // 4. Validate that the player is allowed to answer.
         if (!players.Any(p => p.MemberId == player.MemberId))
-            return Result<JsonElement>.Failure(XorYGameErrors.PlayerNotFound);
+            return Result<GameActionResult>.Failure(XorYGameErrors.PlayerNotFound);
 
         if (player.Role != SessionMemberRole.Player)
-            return Result<JsonElement>.Failure(XorYGameErrors.AnswerNotAllowed);
+            return Result<GameActionResult>.Failure(XorYGameErrors.AnswerNotAllowed);
 
         // 5. Validate that the answer is X or Y.
         if (gameState.IsRevealed)
-            return Result<JsonElement>.Failure(XorYGameErrors.AnswerNotAllowed);
+            return Result<GameActionResult>.Failure(XorYGameErrors.AnswerNotAllowed);
 
         if (submitAnswerPayload.Answer is not ("X" or "Y"))
-            return Result<JsonElement>.Failure(XorYGameErrors.InvalidAnswer);
+            return Result<GameActionResult>.Failure(XorYGameErrors.InvalidAnswer);
 
         if (gameState.Answers.Any(a => a.MemberId == player.MemberId))
-            return Result<JsonElement>.Failure(XorYGameErrors.AnswerAlreadySubmitted);
+            return Result<GameActionResult>.Failure(XorYGameErrors.AnswerAlreadySubmitted);
 
         // 6. Create and return updated state.
         var updatedAnswers = gameState.Answers
@@ -81,6 +81,9 @@ public static class SubmitAnswer
             IsRevealed: gameState.IsRevealed,
             Answers: [.. updatedAnswers]);
 
-        return Result<JsonElement>.Success(XorYGameSerializer.Serialize(updatedState));
+        return Result<GameActionResult>.Success(
+            new GameActionResult(
+                State: XorYGameSerializer.Serialize(updatedState),
+                IsCompleted: false));
     }
 }

@@ -45,6 +45,12 @@ public static class XorYGameErrors
            "The answer has already been revealed.",
            ErrorType.Validation);
 
+    public static readonly Error AnswerNotRevealed =
+       new(
+           "XorY.AnswerNotRevealed",
+           "The answer has not been revealed yet.",
+           ErrorType.Validation);
+
     public static readonly Error PlayerNotFound =
        new(
            "XorY.PlayerNotFound",

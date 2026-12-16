@@ -36,8 +36,9 @@ public sealed class SubmitAnswerTests
 
         // Assert
         Assert.True(result.IsSuccess);
+        Assert.False(result.Value.IsCompleted);
 
-        var answers = result.Value.GetProperty("answers");
+        var answers = result.Value.State.GetProperty("answers");
 
         Assert.Equal(1, answers.GetArrayLength());
         Assert.Equal(PlayerId, answers[0].GetProperty("memberId").GetGuid());
@@ -176,7 +177,7 @@ public sealed class SubmitAnswerTests
         return JsonElement.Parse(payload);
     }
 
-    private static Selskabslojer.Platform.Application.Common.Results.Result<JsonElement>
+    private static Selskabslojer.Platform.Application.Common.Results.Result<GameActionResult>
         Execute(
             GamePlayer player,
             IReadOnlyCollection<GamePlayer> players,

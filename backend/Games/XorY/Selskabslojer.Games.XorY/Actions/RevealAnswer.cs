@@ -9,7 +9,7 @@ namespace Selskabslojer.Games.XorY.Actions;
 
 public static class RevealAnswer
 {
-    public static Result<JsonElement> Execute(
+    public static Result<GameActionResult> Execute(
         JsonElement configuration,
         JsonElement state,
         GamePlayer player,
@@ -20,12 +20,12 @@ public static class RevealAnswer
             XorYGameSerializer.DeserializeConfiguration(configuration);
 
         if (configurationResult.IsFailure)
-            return Result<JsonElement>.Failure(configurationResult.Error);
+            return Result<GameActionResult>.Failure(configurationResult.Error);
 
         var stateResult = XorYGameSerializer.DeserializeState(state);
 
         if (stateResult.IsFailure)
-            return Result<JsonElement>.Failure(stateResult.Error);
+            return Result<GameActionResult>.Failure(stateResult.Error);
 
         var gameConfiguration = configurationResult.Value;
         var gameState = stateResult.Value;
@@ -34,24 +34,24 @@ public static class RevealAnswer
             XorYGameValidator.ValidateConfiguration(gameConfiguration);
 
         if (configurationValidation.IsFailure)
-            return Result<JsonElement>.Failure(configurationValidation.Error);
+            return Result<GameActionResult>.Failure(configurationValidation.Error);
 
         var stateValidation =
             XorYGameValidator.ValidateState(gameState, gameConfiguration);
 
         if (stateValidation.IsFailure)
-            return Result<JsonElement>.Failure(stateValidation.Error);
+            return Result<GameActionResult>.Failure(stateValidation.Error);
 
         // 2. Verify that the player is part of the session and only a host can reveal the answer
         if (!players.Any(p => p.MemberId == player.MemberId))
-            return Result<JsonElement>.Failure(XorYGameErrors.PlayerNotFound);
+            return Result<GameActionResult>.Failure(XorYGameErrors.PlayerNotFound);
 
         if (player.Role != SessionMemberRole.Host)
-            return Result<JsonElement>.Failure(XorYGameErrors.HostOnlyAction);
+            return Result<GameActionResult>.Failure(XorYGameErrors.HostOnlyAction);
 
         // 3. Check if the answer has already been revealed
         if (gameState.IsRevealed)
-            return Result<JsonElement>.Failure(XorYGameErrors.AnswerAlreadyRevealed);
+            return Result<GameActionResult>.Failure(XorYGameErrors.AnswerAlreadyRevealed);
 
         // 4. Update game state to reveal the answer
         var updatedState = new GameState(
@@ -59,6 +59,9 @@ public static class RevealAnswer
             IsRevealed: true,
             Answers: gameState.Answers);
 
-        return Result<JsonElement>.Success(XorYGameSerializer.Serialize(updatedState));
+        return Result<GameActionResult>.Success(
+            new GameActionResult(
+                State: XorYGameSerializer.Serialize(updatedState),
+                IsCompleted: false));
     }
 }

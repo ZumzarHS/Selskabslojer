@@ -3,7 +3,7 @@ using Selskabslojer.Games.XorY.Actions;
 using Selskabslojer.Games.XorY.Common;
 using Selskabslojer.Platform.Application.Abstractions.Games;
 using Selskabslojer.Platform.Domain.Enums;
-using Xunit;
+using Selskabslojer.Platform.Application.Common.Results;
 
 namespace Selskabslojer.Games.XorY.Tests.Actions;
 
@@ -33,10 +33,11 @@ public sealed class RevealAnswerTests
 
         // Assert
         Assert.True(result.IsSuccess);
-        Assert.Equal(1, result.Value.GetProperty("currentQuestionIndex").GetInt32());
-        Assert.True(result.Value.GetProperty("isRevealed").GetBoolean());
+        Assert.False(result.Value.IsCompleted);
+        Assert.Equal(1, result.Value.State.GetProperty("currentQuestionIndex").GetInt32());
+        Assert.True(result.Value.State.GetProperty("isRevealed").GetBoolean());
 
-        var updatedAnswers = result.Value.GetProperty("answers");
+        var updatedAnswers = result.Value.State.GetProperty("answers");
         Assert.Equal(2, updatedAnswers.GetArrayLength());
         Assert.Equal(PlayerId, updatedAnswers[0].GetProperty("memberId").GetGuid());
         Assert.Equal("X", updatedAnswers[0].GetProperty("answer").GetString());
@@ -95,7 +96,8 @@ public sealed class RevealAnswerTests
 
         // Assert
         Assert.True(result.IsSuccess);
-        var updatedAnswers = result.Value.GetProperty("answers");
+        Assert.False(result.Value.IsCompleted);
+        var updatedAnswers = result.Value.State.GetProperty("answers");
         Assert.Single(updatedAnswers.EnumerateArray());
         Assert.Equal(PlayerId, updatedAnswers[0].GetProperty("memberId").GetGuid());
         Assert.Equal("X", updatedAnswers[0].GetProperty("answer").GetString());
@@ -167,7 +169,7 @@ public sealed class RevealAnswerTests
             """);
     }
 
-    private static Selskabslojer.Platform.Application.Common.Results.Result<JsonElement>
+    private static Result<GameActionResult>
         Execute(
             GamePlayer player,
             IReadOnlyCollection<GamePlayer> players,

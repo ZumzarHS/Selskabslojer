@@ -147,14 +147,14 @@ public sealed class XorYGameModule : IGameModule
 
 
     public Result<GameActionResult> ExecuteGameAction(
-        JsonElement configuration,
-        JsonElement state,
-        GamePlayer player,
-        IReadOnlyCollection<GamePlayer> players,
-        string action,
-        JsonElement payload)
+     JsonElement configuration,
+     JsonElement state,
+     GamePlayer player,
+     IReadOnlyCollection<GamePlayer> players,
+     string action,
+     JsonElement payload)
     {
-        var result = action switch
+        return action switch
         {
             "SubmitAnswer" => SubmitAnswer.Execute(
                 configuration,
@@ -169,16 +169,15 @@ public sealed class XorYGameModule : IGameModule
                 player,
                 players),
 
-            _ => Result<JsonElement>.Failure(
+            "NextQuestion" => NextQuestion.Execute(
+                configuration,
+                state,
+                player,
+                players),
+
+            _ => Result<GameActionResult>.Failure(
                 XorYGameErrors.InvalidAction)
         };
-        if (result.IsFailure)
-            return Result<GameActionResult>.Failure(result.Error);
-
-        return Result<GameActionResult>.Success(
-            new GameActionResult(
-                State: result.Value,
-                IsCompleted: false));
     }
 
 }
