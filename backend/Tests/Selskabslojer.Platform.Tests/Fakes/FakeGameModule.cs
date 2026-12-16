@@ -1,4 +1,5 @@
-﻿using System.Text.Json;
+﻿
+using System.Text.Json;
 using Selskabslojer.Platform.Application.Abstractions.Games;
 using Selskabslojer.Platform.Application.Common.Results;
 
@@ -6,7 +7,8 @@ namespace Selskabslojer.Platform.Tests.Fakes;
 
 public sealed class FakeGameModule(
     Result<JsonElement> initializationResult,
-    Result<JsonElement>? gameViewResult = null) : IGameModule
+    Result<JsonElement>? gameViewResult = null,
+    Result<JsonElement>? actionResult = null) : IGameModule
 {
     public string TemplateKey => "xor-y";
 
@@ -14,11 +16,17 @@ public sealed class FakeGameModule(
 
     public int GetGameViewCallCount { get; private set; }
 
+    public int ExecuteGameActionCallCount { get; private set; }
+
     public JsonElement ReceivedConfiguration { get; private set; }
 
     public JsonElement ReceivedState { get; private set; }
 
     public GamePlayer? ReceivedPlayer { get; private set; }
+
+    public string? ReceivedAction { get; private set; }
+
+    public JsonElement ReceivedPayload { get; private set; }
 
     public IReadOnlyCollection<GamePlayer> ReceivedPlayers { get; private set; }
         = [];
@@ -49,5 +57,25 @@ public sealed class FakeGameModule(
         ReceivedPlayers = players.ToList();
 
         return gameViewResult ?? Result<JsonElement>.Success(state);
+    }
+
+    public Result<JsonElement> ExecuteGameAction(
+        JsonElement configuration,
+        JsonElement state,
+        GamePlayer player,
+        IReadOnlyCollection<GamePlayer> players,
+        string action,
+        JsonElement payload)
+    {
+        ExecuteGameActionCallCount++;
+
+        ReceivedConfiguration = configuration;
+        ReceivedState = state;
+        ReceivedPlayer = player;
+        ReceivedPlayers = players.ToList();
+        ReceivedAction = action;
+        ReceivedPayload = payload;
+
+        return actionResult ?? Result<JsonElement>.Success(state);
     }
 }

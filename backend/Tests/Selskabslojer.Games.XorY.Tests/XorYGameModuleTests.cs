@@ -1,12 +1,10 @@
-﻿
-using System.Text.Json;
-using Selskabslojer.Games.XorY;
+﻿using Selskabslojer.Games.XorY.Common;
 using Selskabslojer.Games.XorY.Configuration;
 using Selskabslojer.Games.XorY.State;
 using Selskabslojer.Games.XorY.Views;
 using Selskabslojer.Platform.Application.Abstractions.Games;
 using Selskabslojer.Platform.Domain.Enums;
-using Xunit;
+using System.Text.Json;
 
 namespace Selskabslojer.Games.XorY.Tests;
 
@@ -123,4 +121,79 @@ public class XorYGameModuleTests
         Assert.Equal("X", view.MyAnswer);
         Assert.Equal("Y", view.CorrectAnswer);
     }
+
+    [Fact]
+    public void ExecuteGameAction_SubmitAnswer_ExecutesAction()
+    {
+        // Arrange
+        var playerId = Guid.NewGuid();
+
+        var player = new GamePlayer(
+            playerId,
+            "Player",
+            SessionMemberRole.Player);
+
+        IReadOnlyCollection<GamePlayer> players = [player];
+
+        var configuration = new XorYConfiguration(
+            "Laks",
+            "Hval",
+            [
+                new XorYQuestion(
+                "Hvilket dyr er et pattedyr?",
+                "Y")
+            ]);
+
+        var state = new GameState(
+            CurrentQuestionIndex: 0,
+            IsRevealed: false,
+            Answers: []);
+
+        var payload = JsonSerializer.SerializeToElement(
+            new { Answer = "X" },
+            SerializerOptions);
+
+        // Act
+        var result = _module.ExecuteGameAction(
+            JsonSerializer.SerializeToElement(configuration, SerializerOptions),
+            JsonSerializer.SerializeToElement(state, SerializerOptions),
+            player,
+            players,
+            "SubmitAnswer",
+            payload);
+
+        // Assert
+        Assert.True(result.IsSuccess);
+
+        var updatedState = result.Value.Deserialize<GameState>(SerializerOptions);
+
+        Assert.NotNull(updatedState);
+        Assert.Single(updatedState.Answers);
+        Assert.Equal(playerId, updatedState.Answers[0].MemberId);
+        Assert.Equal("X", updatedState.Answers[0].Answer);
+    }
+
+    [Fact]
+    public void ExecuteGameAction_UnknownAction_ReturnsInvalidAction()
+    {
+        // Arrange
+        var player = new GamePlayer(
+            Guid.NewGuid(),
+            "Player",
+            SessionMemberRole.Player);
+
+        // Act
+        var result = _module.ExecuteGameAction(
+            JsonSerializer.SerializeToElement(new { }, SerializerOptions),
+            JsonSerializer.SerializeToElement(new { }, SerializerOptions),
+            player,
+            [player],
+            "UnknownAction",
+            JsonSerializer.SerializeToElement(new { }, SerializerOptions));
+
+        // Assert
+        Assert.True(result.IsFailure);
+        Assert.Equal(XorYGameErrors.InvalidAction, result.Error);
+    }
+
 }
