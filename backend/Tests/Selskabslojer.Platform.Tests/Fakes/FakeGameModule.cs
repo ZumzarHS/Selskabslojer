@@ -8,7 +8,7 @@ namespace Selskabslojer.Platform.Tests.Fakes;
 public sealed class FakeGameModule(
     Result<JsonElement> initializationResult,
     Result<JsonElement>? gameViewResult = null,
-    Result<JsonElement>? actionResult = null) : IGameModule
+    Result<GameActionResult>? actionResult = null) : IGameModule
 {
     public string TemplateKey => "xor-y";
 
@@ -38,7 +38,7 @@ public sealed class FakeGameModule(
         InitializeCallCount++;
 
         ReceivedConfiguration = configuration;
-        ReceivedPlayers = players.ToList();
+        ReceivedPlayers = [.. players];
 
         return initializationResult;
     }
@@ -54,12 +54,12 @@ public sealed class FakeGameModule(
         ReceivedConfiguration = configuration;
         ReceivedState = state;
         ReceivedPlayer = player;
-        ReceivedPlayers = players.ToList();
+        ReceivedPlayers = [.. players];
 
         return gameViewResult ?? Result<JsonElement>.Success(state);
     }
 
-    public Result<JsonElement> ExecuteGameAction(
+    public Result<GameActionResult> ExecuteGameAction(
         JsonElement configuration,
         JsonElement state,
         GamePlayer player,
@@ -72,10 +72,13 @@ public sealed class FakeGameModule(
         ReceivedConfiguration = configuration;
         ReceivedState = state;
         ReceivedPlayer = player;
-        ReceivedPlayers = players.ToList();
+        ReceivedPlayers = [.. players];
         ReceivedAction = action;
         ReceivedPayload = payload;
 
-        return actionResult ?? Result<JsonElement>.Success(state);
+        return actionResult ?? Result<GameActionResult>.Success(
+            new GameActionResult(
+                State: state, 
+                IsCompleted: false));
     }
 }

@@ -6,7 +6,7 @@ using Selskabslojer.Platform.Domain.Enums;
 using Selskabslojer.Platform.Tests.Fakes;
 using System.Text.Json;
 
-namespace Selskabslojer.Platform.Tests.Features.Sessions.GetGameState;
+namespace Selskabslojer.Platform.Tests.Application.Features.Sessions;
 
 public sealed class GetGameStateQueryHandlerTests
 {

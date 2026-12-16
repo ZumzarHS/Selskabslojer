@@ -79,7 +79,7 @@ public static class SubmitAnswer
         var updatedState = new GameState(
             CurrentQuestionIndex: gameState.CurrentQuestionIndex,
             IsRevealed: gameState.IsRevealed,
-            Answers: updatedAnswers.ToList());
+            Answers: [.. updatedAnswers]);
 
         return Result<JsonElement>.Success(XorYGameSerializer.Serialize(updatedState));
     }

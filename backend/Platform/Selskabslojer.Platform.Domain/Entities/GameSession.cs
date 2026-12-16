@@ -44,11 +44,7 @@ public class GameSession
     {
         ArgumentNullException.ThrowIfNull(game);
         ArgumentException.ThrowIfNullOrWhiteSpace(sessionCode);
-
-        if (templateVersion <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(templateVersion));
-        }
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(templateVersion);
 
         EnsureUtc(createdAtUtc, nameof(createdAtUtc));
 

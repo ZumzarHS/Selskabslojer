@@ -142,7 +142,7 @@ public sealed class SubmitAnswerTests
 
     private static JsonElement CreateConfiguration()
     {
-        return JsonDocument.Parse(
+        return JsonElement.Parse(
             """
             {
                 "optionX": "Laks",
@@ -154,26 +154,26 @@ public sealed class SubmitAnswerTests
                     }
                 ]
             }
-            """).RootElement.Clone();
+            """);
     }
 
     private static JsonElement CreateState(
         bool isRevealed = false,
         string answers = "[]")
     {
-        return JsonDocument.Parse(
+        return JsonElement.Parse(
             $$"""
             {
                 "currentQuestionIndex": 0,
                 "isRevealed": {{isRevealed.ToString().ToLowerInvariant()}},
                 "answers": {{answers}}
             }
-            """).RootElement.Clone();
+            """);
     }
 
     private static JsonElement CreatePayload(string payload)
     {
-        return JsonDocument.Parse(payload).RootElement.Clone();
+        return JsonElement.Parse(payload);
     }
 
     private static Selskabslojer.Platform.Application.Common.Results.Result<JsonElement>

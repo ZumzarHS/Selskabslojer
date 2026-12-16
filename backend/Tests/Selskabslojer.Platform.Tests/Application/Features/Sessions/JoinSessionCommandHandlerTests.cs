@@ -1,16 +1,11 @@
 ﻿
 using System.Text.Json;
-using Selskabslojer.Platform.Application.Abstractions.Persistence;
-using Selskabslojer.Platform.Application.Abstractions.Security;
-using Selskabslojer.Platform.Application.Common.Security;
 using Selskabslojer.Platform.Application.Features.Sessions.JoinSession;
 using Selskabslojer.Platform.Domain.Entities;
 using Selskabslojer.Platform.Domain.Enums;
-using Xunit;
 using Selskabslojer.Platform.Tests.Fakes;
 
-
-namespace Selskabslojer.Platform.Tests.Features.Sessions.JoinSession;
+namespace Selskabslojer.Platform.Tests.Application.Features.Sessions;
 
 public sealed class JoinSessionCommandHandlerTests
 {
@@ -31,7 +26,7 @@ public sealed class JoinSessionCommandHandlerTests
         Assert.Equal("raw-access-token", result.Value.AccessToken);
 
         var player = Assert.Single(
-            session.Members.Where(m => m.Role == SessionMemberRole.Player));
+            session.Members, m => m.Role == SessionMemberRole.Player);
 
         Assert.Equal(result.Value.MemberId, player.Id);
         Assert.Equal("Alice", player.DisplayName);
@@ -126,7 +121,7 @@ public sealed class JoinSessionCommandHandlerTests
         Assert.True(result.IsSuccess);
 
         var player = Assert.Single(
-            session.Members.Where(m => m.Role == SessionMemberRole.Player));
+            session.Members, m => m.Role == SessionMemberRole.Player);
 
         Assert.Equal("Alice", player.DisplayName);
     }

@@ -4,6 +4,7 @@ using Selskabslojer.Platform.Application.Features.Sessions.JoinSession;
 using Selskabslojer.Platform.Application.Features.Sessions.GetSession;
 using Selskabslojer.Platform.Application.Features.Sessions.StartSession;
 using Selskabslojer.Platform.Application.Features.Sessions.GetGameState;
+using Selskabslojer.Platform.Application.Features.Sessions.ExecuteGameAction;
 
 namespace Selskabslojer.Platform.Application;
 
@@ -17,6 +18,7 @@ public static class PlatformApplicationServiceCollectionExtensions
         services.AddScoped<GetSessionQueryHandler>();
         services.AddScoped<StartSessionCommandHandler>();
         services.AddScoped<GetGameStateQueryHandler>();
+        services.AddScoped<ExecuteGameActionCommandHandler>();
 
         return services;
     }

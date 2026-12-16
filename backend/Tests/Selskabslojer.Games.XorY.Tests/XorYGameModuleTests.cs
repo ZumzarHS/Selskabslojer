@@ -165,12 +165,13 @@ public class XorYGameModuleTests
         // Assert
         Assert.True(result.IsSuccess);
 
-        var updatedState = result.Value.Deserialize<GameState>(SerializerOptions);
+        var updatedState = result.Value.State.Deserialize<GameState>(SerializerOptions);
 
         Assert.NotNull(updatedState);
         Assert.Single(updatedState.Answers);
         Assert.Equal(playerId, updatedState.Answers[0].MemberId);
         Assert.Equal("X", updatedState.Answers[0].Answer);
+        Assert.False(result.Value.IsCompleted);
     }
 
     [Fact]
@@ -198,7 +199,11 @@ public class XorYGameModuleTests
 
         // Assert
         Assert.True(result.IsSuccess);
-        Assert.True(result.Value.GetProperty("isRevealed").GetBoolean());
+        var updatedState = result.Value.State.Deserialize<GameState>(SerializerOptions);
+
+        Assert.NotNull(updatedState);
+        Assert.True(updatedState.IsRevealed);
+        Assert.False(result.Value.IsCompleted);
     }
 
     [Fact]

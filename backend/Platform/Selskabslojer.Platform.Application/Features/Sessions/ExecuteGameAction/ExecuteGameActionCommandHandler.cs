@@ -72,7 +72,10 @@ public sealed class ExecuteGameActionCommandHandler(
             return Result<JsonElement>.Failure(gameActionResult.Error);
 
         // 7. Update session state and save
-        session.UpdateState(gameActionResult.Value);
+        session.UpdateState(gameActionResult.Value.State);
+
+        if (gameActionResult.Value.IsCompleted)
+            session.Complete(DateTime.UtcNow);
 
         await sessionRepository.UpdateAsync(session, cancellationToken);
 

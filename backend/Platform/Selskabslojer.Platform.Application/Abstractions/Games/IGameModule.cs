@@ -17,7 +17,7 @@ public interface IGameModule
        GamePlayer player,
        IReadOnlyCollection<GamePlayer> players);
 
-    Result<JsonElement> ExecuteGameAction(
+    Result<GameActionResult> ExecuteGameAction(
       JsonElement configuration,
       JsonElement state,
       GamePlayer player,

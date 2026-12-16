@@ -133,7 +133,7 @@ public sealed class RevealAnswerTests
         string optionX = "Laks",
         string optionY = "Hval")
     {
-        return JsonDocument.Parse(
+        return JsonElement.Parse(
             $$"""
             {
                 "optionX": "{{optionX}}",
@@ -149,7 +149,7 @@ public sealed class RevealAnswerTests
                     }
                 ]
             }
-            """).RootElement.Clone();
+            """);
     }
 
     private static JsonElement CreateState(
@@ -157,14 +157,14 @@ public sealed class RevealAnswerTests
         bool isRevealed = false,
         string answers = "[]")
     {
-        return JsonDocument.Parse(
+        return JsonElement.Parse(
             $$"""
             {
                 "currentQuestionIndex": {{currentQuestionIndex}},
                 "isRevealed": {{isRevealed.ToString().ToLowerInvariant()}},
                 "answers": {{answers}}
             }
-            """).RootElement.Clone();
+            """);
     }
 
     private static Selskabslojer.Platform.Application.Common.Results.Result<JsonElement>

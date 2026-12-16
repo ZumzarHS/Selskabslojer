@@ -7,7 +7,7 @@ using Selskabslojer.Platform.Domain.Enums;
 using Selskabslojer.Platform.Tests.Fakes;
 using System.Text.Json;
 
-namespace Selskabslojer.Platform.Tests.Features.Sessions.ExecuteGameAction;
+namespace Selskabslojer.Platform.Tests.Application.Features.Sessions;
 
 public sealed class ExecuteGameActionCommandHandlerTests
 {
@@ -167,7 +167,7 @@ public sealed class ExecuteGameActionCommandHandlerTests
 
         var (handler, _, gameModule, accessToken, repository) =
             CreateSut(
-                actionResult: Result<JsonElement>.Failure(actionError));
+                actionResult: Result<GameActionResult>.Failure(actionError));
 
         var command = new ExecuteGameActionCommand(
             "ABC123",
@@ -222,6 +222,57 @@ public sealed class ExecuteGameActionCommandHandlerTests
             session.State.GetProperty("value").GetString());
     }
 
+    [Fact]
+    public async Task Handle_WhenGameActionDoesNotCompleteGame_LeavesSessionInProgress()
+    {
+        // Arrange
+        var (handler, session, _, accessToken, _) = CreateSut(
+            actionResult: Result<GameActionResult>.Success(
+                new GameActionResult(
+                    State: JsonSerializer.SerializeToElement(new { value = "updated" }),
+                    IsCompleted: false)));
+
+        var command = new ExecuteGameActionCommand(
+            "ABC123",
+            accessToken,
+            "SubmitAnswer",
+            JsonSerializer.SerializeToElement(new { answer = "X" }));
+
+        // Act
+        var result = await handler.Handle(command);
+
+        // Assert
+        Assert.True(result.IsSuccess);
+        Assert.Equal(GameSessionStatus.InProgress, session.Status);
+        Assert.Null(session.EndedAtUtc);
+    }
+
+    [Fact]
+    public async Task Handle_WhenGameActionCompletesGame_CompletesSession()
+    {
+        // Arrange
+        var (handler, session, _, accessToken, repository) = CreateSut(
+            actionResult: Result<GameActionResult>.Success(
+                new GameActionResult(
+                    State: JsonSerializer.SerializeToElement(new { value = "updated" }),
+                    IsCompleted: true)));
+
+        var command = new ExecuteGameActionCommand(
+            "ABC123",
+            accessToken,
+            "NextQuestion",
+            JsonSerializer.SerializeToElement(new { }));
+
+        // Act
+        var result = await handler.Handle(command);
+
+        // Assert
+        Assert.True(result.IsSuccess);
+        Assert.Equal(GameSessionStatus.Completed, session.Status);
+        Assert.NotNull(session.EndedAtUtc);
+        Assert.Equal(1, repository.UpdateCallCount);
+    }
+
     private static (
         ExecuteGameActionCommandHandler Handler,
         GameSession Session,
@@ -230,7 +281,7 @@ public sealed class ExecuteGameActionCommandHandlerTests
         FakeGameSessionRepository Repository) CreateSut(
             bool startSession = true,
             bool registerGameModule = true,
-            Result<JsonElement>? actionResult = null,
+            Result<GameActionResult>? actionResult = null,
             Result<JsonElement>? gameViewResult = null)
     {
         var createdAt = DateTime.UtcNow.AddMinutes(-5);
@@ -280,7 +331,10 @@ public sealed class ExecuteGameActionCommandHandlerTests
         var gameModule = new FakeGameModule(
             Result<JsonElement>.Success(updatedState),
             gameViewResult ?? Result<JsonElement>.Success(gameView),
-            actionResult ?? Result<JsonElement>.Success(updatedState));
+            actionResult ?? Result<GameActionResult>.Success(
+                new GameActionResult(
+                    State: updatedState,
+                    IsCompleted: false)));
 
         var gameModules = registerGameModule
             ? new IGameModule[] { gameModule }
