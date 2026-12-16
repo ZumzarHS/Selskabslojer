@@ -33,6 +33,18 @@ public static class XorYGameErrors
            "The player is not allowed to submit an answer at this time.",
            ErrorType.Validation);
 
+    public static readonly Error HostOnlyAction =
+       new(
+           "XorY.HostOnlyAction",
+           "Only the host can reveal the answer.",
+           ErrorType.Validation);
+
+    public static readonly Error AnswerAlreadyRevealed =
+       new(
+           "XorY.AnswerAlreadyRevealed",
+           "The answer has already been revealed.",
+           ErrorType.Validation);
+
     public static readonly Error PlayerNotFound =
        new(
            "XorY.PlayerNotFound",

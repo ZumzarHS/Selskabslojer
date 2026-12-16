@@ -163,6 +163,12 @@ public sealed class XorYGameModule : IGameModule
                 players,
                 payload),
 
+            "RevealAnswer" => RevealAnswer.Execute(
+                configuration,
+                state,
+                player,
+                players),
+
             _ => Result<JsonElement>.Failure(
                 XorYGameErrors.InvalidAction)
         };

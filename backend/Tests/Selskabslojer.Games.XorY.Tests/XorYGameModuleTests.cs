@@ -174,6 +174,34 @@ public class XorYGameModuleTests
     }
 
     [Fact]
+    public void ExecuteGameAction_RevealAnswer_ExecutesAction()
+    {
+        // Arrange
+        var host = new GamePlayer(
+            Guid.NewGuid(),
+            "Host",
+            SessionMemberRole.Host);
+        var configuration = new XorYConfiguration(
+            "Laks",
+            "Hval",
+            [new XorYQuestion("Hvilket dyr er et pattedyr?", "Y")]);
+        var state = new GameState(0, false, []);
+
+        // Act
+        var result = _module.ExecuteGameAction(
+            JsonSerializer.SerializeToElement(configuration, SerializerOptions),
+            JsonSerializer.SerializeToElement(state, SerializerOptions),
+            host,
+            [host],
+            "RevealAnswer",
+            JsonSerializer.SerializeToElement(new { }, SerializerOptions));
+
+        // Assert
+        Assert.True(result.IsSuccess);
+        Assert.True(result.Value.GetProperty("isRevealed").GetBoolean());
+    }
+
+    [Fact]
     public void ExecuteGameAction_UnknownAction_ReturnsInvalidAction()
     {
         // Arrange
