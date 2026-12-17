@@ -1,9 +1,7 @@
 ﻿using System.Text.Json;
 using Selskabslojer.Platform.Application.Abstractions.Games;
 using Selskabslojer.Platform.Application.Abstractions.Persistence;
-using Selskabslojer.Platform.Application.Abstractions.Security;
 using Selskabslojer.Platform.Application.Abstractions.Sessions;
-using Selskabslojer.Platform.Application.Common.Security;
 using Selskabslojer.Platform.Application.Features.Sessions.CreateSession;
 using Selskabslojer.Platform.Contracts.Games;
 using Selskabslojer.Platform.Domain.Entities;
@@ -23,7 +21,7 @@ public sealed class CreateSessionCommandHandlerTests
         // Arrange
         var game = CreateGame();
 
-        var gameRepository = new FakeGameRepository(game);
+        var gameRepository = new FakeGameRepository([game]);
         var sessionRepository = new FakeGameSessionRepository(
             [true, false]);
 
@@ -95,7 +93,7 @@ public sealed class CreateSessionCommandHandlerTests
         var game = CreateGame(GameVisibility.Private);
 
         var handler = CreateHandler(
-            new FakeGameRepository(game),
+            new FakeGameRepository([game]),
             new FakeGameSessionRepository(),
             new FakeSessionCodeGenerator(),
             new FakeSessionAccessTokenService());
@@ -119,7 +117,7 @@ public sealed class CreateSessionCommandHandlerTests
         var game = CreateGame();
 
         var handler = new CreateSessionCommandHandler(
-            new FakeGameRepository(game),
+            new FakeGameRepository([game]),
             new FakeGameSessionRepository(),
             new FakeGameTemplateRegistry(null),
             new FakeSessionCodeGenerator(),
@@ -164,17 +162,6 @@ public sealed class CreateSessionCommandHandlerTests
                 new GameTemplateDescriptor("xor-y", 1)),
             codeGenerator,
             accessTokenService);
-    }
-
-    private sealed class FakeGameRepository(Game? game) : IGameRepository
-    {
-        public Task<Game?> GetByIdAsync(
-            Guid gameId,
-            CancellationToken cancellationToken = default)
-        {
-            return Task.FromResult(
-                game?.Id == gameId ? game : null);
-        }
     }
 
     private sealed class FakeGameTemplateRegistry(

@@ -11,8 +11,4 @@
     <ProjectReference Include="..\Selskabslojer.Platform.Contracts\Selskabslojer.Platform.Contracts.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Features\Games\GetPublicGames\" />
-  </ItemGroup>
-
 </Project>

@@ -22,8 +22,4 @@
     <ProjectReference Include="..\Games\XorY\Selskabslojer.Games.XorY\Selskabslojer.Games.XorY.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Endpoints\Games\" />
-  </ItemGroup>
-
 </Project>

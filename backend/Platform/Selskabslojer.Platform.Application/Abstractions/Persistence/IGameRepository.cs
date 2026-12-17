@@ -10,6 +10,9 @@ public interface IGameRepository
     Task<Game?> GetByIdAsync(
         Guid gameId,
         CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyCollection<Game>> GetPublicGamesAsync(
+    CancellationToken cancellationToken = default);
 }
 
 
