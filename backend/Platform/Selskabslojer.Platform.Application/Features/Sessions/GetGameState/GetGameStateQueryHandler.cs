@@ -24,7 +24,7 @@ public sealed class GetGameStateQueryHandler(
             return Result<JsonElement>.Failure(
                 GetGameStateErrors.SessionNotFound);
 
-        if (session.Status != GameSessionStatus.InProgress)
+        if (session.Status is not GameSessionStatus.InProgress and not GameSessionStatus.Completed)
             return Result<JsonElement>.Failure(
                 GetGameStateErrors.SessionNotInProgress);
 

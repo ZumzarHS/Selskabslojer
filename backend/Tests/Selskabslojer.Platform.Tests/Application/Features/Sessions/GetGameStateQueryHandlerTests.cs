@@ -41,6 +41,29 @@ public sealed class GetGameStateQueryHandlerTests
     }
 
     [Fact]
+    public async Task Handle_WhenSessionIsCompleted_ReturnsGameView()
+    {
+        // Arrange
+        var (handler, session, gameModule, accessToken, _) = CreateSut();
+
+        session.Complete(DateTime.UtcNow);
+
+        var query = new GetGameStateQuery("ABC123", accessToken);
+
+        // Act
+        var result = await handler.Handle(query);
+
+        // Assert
+        Assert.True(result.IsSuccess);
+
+        Assert.Equal(
+            "Test game view",
+            result.Value.GetProperty("message").GetString());
+
+        Assert.Equal(1, gameModule.GetGameViewCallCount);
+    }
+
+    [Fact]
     public async Task Handle_WhenSessionDoesNotExist_ReturnsNotFound()
     {
         // Arrange
