@@ -22,6 +22,21 @@ builder.Services.AddOpenApi();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+var allowedOrigins = builder.Configuration
+    .GetSection("Cors:AllowedOrigins")
+    .Get<string[]>() ?? [];
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("Frontend", policy =>
+    {
+        policy
+            .WithOrigins(allowedOrigins)
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
+
 builder.Services.AddPlatformApplication();
 builder.Services.AddPlatformInfrastructure(
     builder.Configuration.GetConnectionString("DefaultConnection"));
@@ -36,12 +51,13 @@ await app.Services.SeedPlatformDataAsync([XorYGameSeed.Create()]);
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
-   // app.MapOpenApi();
+    app.MapOpenApi();
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 
 app.UseHttpsRedirection();
+app.UseCors("Frontend");
 
 app.MapCreateSessionEndpoint();
 app.MapJoinSessionEndpoint();
