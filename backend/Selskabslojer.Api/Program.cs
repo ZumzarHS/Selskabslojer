@@ -12,6 +12,7 @@ using Selskabslojer.Platform.Application;
 using Selskabslojer.Platform.Application.Abstractions.Games;
 using Selskabslojer.Platform.Infrastructure;
 using Selskabslojer.Platform.Infrastructure.Persistence.Seed;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -35,6 +36,12 @@ builder.Services.AddCors(options =>
             .AllowAnyHeader()
             .AllowAnyMethod();
     });
+});
+
+builder.Services.ConfigureHttpJsonOptions(options =>
+{
+    options.SerializerOptions.Converters.Add(
+        new JsonStringEnumConverter());
 });
 
 builder.Services.AddPlatformApplication();
