@@ -1,6 +1,8 @@
 import type { CreateSessionRequest } from "../features/sessions/types/CreateSessionRequest";
 import type { CreateSessionResult } from "../features/sessions/types/CreateSessionResult";
 import type { GetSessionResult } from "../features/sessions/types/GetSessionResult";
+import type { JoinSessionRequest } from "../features/sessions/types/JoinSessionRequest";
+import type { JoinSessionResult } from "../features/sessions/types/JoinSessionResult";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
@@ -30,6 +32,28 @@ export async function getSession(
 
   if (!response.ok) {
     throw new Error("Kunne ikke hente session.");
+  }
+
+  return response.json();
+}
+
+export async function joinSession(
+  sessionCode: string,
+  request: JoinSessionRequest,
+): Promise<JoinSessionResult> {
+  const response = await fetch(
+    `${API_BASE_URL}/sessions/${encodeURIComponent(sessionCode)}/join`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(request),
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error("Kunne ikke deltage i spillet.");
   }
 
   return response.json();

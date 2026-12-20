@@ -11,6 +11,8 @@ public sealed class SessionMemberConfiguration : IEntityTypeConfiguration<Sessio
         builder.ToTable("session_members");
         builder.HasKey(member => member.Id);
 
+        builder.Property(member => member.Id)
+            .ValueGeneratedNever();
         builder.Property(member => member.DisplayName)
             .IsRequired()
             .HasMaxLength(80);
