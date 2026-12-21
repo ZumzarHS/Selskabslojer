@@ -7,54 +7,73 @@ import type { JoinSessionResult } from "../features/sessions/types/JoinSessionRe
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 export async function createSession(
-  request: CreateSessionRequest,
+    request: CreateSessionRequest,
 ): Promise<CreateSessionResult> {
-  const response = await fetch(`${API_BASE_URL}/sessions`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(request),
-  });
+    const response = await fetch(`${API_BASE_URL}/sessions`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify(request),
+    });
 
-  if (!response.ok) {
-    throw new Error("Kunne ikke oprette session.");
-  }
+    if (!response.ok) {
+        throw new Error("Kunne ikke oprette session.");
+    }
 
-  return response.json();
+    return response.json();
 }
 
 export async function getSession(
-  sessionCode: string,
+    sessionCode: string,
 ): Promise<GetSessionResult> {
-  const response = await fetch(`${API_BASE_URL}/sessions/${encodeURIComponent(sessionCode)}`, 
-);
+    const response = await fetch(`${API_BASE_URL}/sessions/${encodeURIComponent(sessionCode)}`,
+    );
 
-  if (!response.ok) {
-    throw new Error("Kunne ikke hente session.");
-  }
+    if (!response.ok) {
+        throw new Error("Kunne ikke hente session.");
+    }
 
-  return response.json();
+    return response.json();
 }
 
 export async function joinSession(
-  sessionCode: string,
-  request: JoinSessionRequest,
+    sessionCode: string,
+    request: JoinSessionRequest,
 ): Promise<JoinSessionResult> {
-  const response = await fetch(
-    `${API_BASE_URL}/sessions/${encodeURIComponent(sessionCode)}/join`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(request),
-    },
-  );
+    const response = await fetch(
+        `${API_BASE_URL}/sessions/${encodeURIComponent(sessionCode)}/join`,
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify(request),
+        },
+    );
 
-  if (!response.ok) {
-    throw new Error("Kunne ikke deltage i spillet.");
-  }
+    if (!response.ok) {
+        throw new Error("Kunne ikke deltage i spillet.");
+    }
 
-  return response.json();
+    return response.json();
+}
+
+export async function startSession(
+    sessionCode: string,
+    accessToken: string,
+): Promise<void> {
+    const response = await fetch(
+        `${API_BASE_URL}/sessions/${encodeURIComponent(sessionCode)}/start`,
+        {
+            method: "POST",
+            headers: {
+                Authorization: `Bearer ${accessToken}`,
+            },
+        },
+    );
+
+    if (!response.ok) {
+        throw new Error("Kunne ikke starte sessionen.");
+    }
 }

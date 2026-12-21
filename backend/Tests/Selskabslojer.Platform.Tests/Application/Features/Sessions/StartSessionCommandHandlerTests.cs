@@ -1,5 +1,6 @@
 ﻿
 using System.Text.Json;
+using Selskabslojer.Platform.Application.Abstractions.Security;
 using Selskabslojer.Platform.Application.Common.Results;
 using Selskabslojer.Platform.Application.Features.Sessions.StartSession;
 using Selskabslojer.Platform.Domain.Entities;
@@ -10,14 +11,16 @@ namespace Selskabslojer.Platform.Tests.Application.Features.Sessions;
 
 public sealed class StartSessionCommandHandlerTests
 {
+    private const string HostAccessToken = "raw-access-token";
+
     [Fact]
     public async Task Handle_WhenSessionDoesNotExist_ReturnsSessionNotFound()
     {
         // Arrange
         var repository = new FakeGameSessionRepository();
-        var handler = CreateHandler(repository);
+        var handler = CreateHandler(repository, new FakeSessionAccessTokenService());
 
-        var command = new StartSessionCommand("ABC123");
+        var command = new StartSessionCommand("ABC123", HostAccessToken);
 
         // Act
         var result = await handler.Handle(command);
@@ -37,9 +40,12 @@ public sealed class StartSessionCommandHandlerTests
 
         var repository = new FakeGameSessionRepository(session: session);
         var gameModule = CreateGameModule();
-        var handler = CreateHandler(repository, gameModule);
+        var handler = CreateHandler(
+            repository,
+            new FakeSessionAccessTokenService(),
+            gameModule);
 
-        var command = new StartSessionCommand("ABC123");
+        var command = new StartSessionCommand("ABC123", HostAccessToken);
 
         // Act
         var result = await handler.Handle(command);
@@ -58,9 +64,9 @@ public sealed class StartSessionCommandHandlerTests
         var session = CreateSession();
 
         var repository = new FakeGameSessionRepository(session: session);
-        var handler = CreateHandler(repository);
+        var handler = CreateHandler(repository, new FakeSessionAccessTokenService());
 
-        var command = new StartSessionCommand("ABC123");
+        var command = new StartSessionCommand("ABC123", HostAccessToken);
 
         // Act
         var result = await handler.Handle(command);
@@ -86,9 +92,12 @@ public sealed class StartSessionCommandHandlerTests
             Result<JsonElement>.Failure(initializationError));
 
         var repository = new FakeGameSessionRepository(session: session);
-        var handler = CreateHandler(repository, gameModule);
+        var handler = CreateHandler(
+            repository,
+            new FakeSessionAccessTokenService(),
+            gameModule);
 
-        var command = new StartSessionCommand("ABC123");
+        var command = new StartSessionCommand("ABC123", HostAccessToken);
 
         // Act
         var result = await handler.Handle(command);
@@ -122,9 +131,12 @@ public sealed class StartSessionCommandHandlerTests
             Result<JsonElement>.Success(initialState));
 
         var repository = new FakeGameSessionRepository(session: session);
-        var handler = CreateHandler(repository, gameModule);
+        var handler = CreateHandler(
+            repository,
+            new FakeSessionAccessTokenService(),
+            gameModule);
 
-        var command = new StartSessionCommand(" abc123 ");
+        var command = new StartSessionCommand(" abc123 ", HostAccessToken);
 
         // Act
         var result = await handler.Handle(command);
@@ -155,11 +167,50 @@ public sealed class StartSessionCommandHandlerTests
         Assert.Equal(member.Role, player.Role);
     }
 
+    [Fact]
+    public async Task Handle_WhenAccessTokenIsInvalid_ReturnsMemberNotFound()
+    {
+        // Arrange
+        var session = CreateSession();
+        var repository = new FakeGameSessionRepository(session: session);
+        var handler = CreateHandler(repository, new FakeSessionAccessTokenService());
+        var command = new StartSessionCommand("ABC123", "invalid-access-token");
+
+        // Act
+        var result = await handler.Handle(command);
+
+        // Assert
+        Assert.True(result.IsFailure);
+        Assert.Equal(StartSessionErrors.MemberNotFound, result.Error);
+        Assert.Equal(0, repository.UpdateCallCount);
+    }
+
+    [Fact]
+    public async Task Handle_WhenMemberIsNotHost_ReturnsMemberNotHost()
+    {
+        // Arrange
+        var session = CreateSession();
+        session.AddPlayer("Player", "unexpected-token-hash", DateTime.UtcNow);
+
+        var repository = new FakeGameSessionRepository(session: session);
+        var handler = CreateHandler(repository, new FakeSessionAccessTokenService());
+        var command = new StartSessionCommand("ABC123", "player-access-token");
+
+        // Act
+        var result = await handler.Handle(command);
+
+        // Assert
+        Assert.True(result.IsFailure);
+        Assert.Equal(StartSessionErrors.MemberNotHost, result.Error);
+        Assert.Equal(0, repository.UpdateCallCount);
+    }
+
     private static StartSessionCommandHandler CreateHandler(
         FakeGameSessionRepository repository,
+        ISessionAccessTokenService accessTokenService,
         params FakeGameModule[] gameModules)
     {
-        return new StartSessionCommandHandler(repository, gameModules);
+        return new StartSessionCommandHandler(repository, gameModules, accessTokenService);
     }
 
     private static FakeGameModule CreateGameModule()
@@ -195,6 +246,6 @@ public sealed class StartSessionCommandHandlerTests
             1,
             createdAtUtc,
             "Host",
-            "host-token-hash");
+            "hashed-access-token");
     }
 }

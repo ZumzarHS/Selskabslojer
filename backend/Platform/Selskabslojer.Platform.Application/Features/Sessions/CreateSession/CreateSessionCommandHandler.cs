@@ -80,6 +80,7 @@ public sealed class CreateSessionCommandHandler(
         var result = new CreateSessionResult(
             session.Id,
             session.SessionCode,
+            session.Members.Single(member => member.Role == SessionMemberRole.Host).Id,
             accessToken.Token);
 
         return Result<CreateSessionResult>.Success(result);

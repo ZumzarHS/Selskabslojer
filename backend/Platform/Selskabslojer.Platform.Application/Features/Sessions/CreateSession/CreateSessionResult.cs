@@ -3,4 +3,5 @@
 public sealed record CreateSessionResult(
     Guid SessionId,
     string SessionCode,
-    string HostAccessToken);
+    Guid MemberId,
+    string AccessToken);

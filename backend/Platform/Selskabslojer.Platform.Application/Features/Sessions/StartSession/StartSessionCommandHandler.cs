@@ -1,5 +1,6 @@
 ﻿using Selskabslojer.Platform.Application.Abstractions.Games;
 using Selskabslojer.Platform.Application.Abstractions.Persistence;
+using Selskabslojer.Platform.Application.Abstractions.Security;
 using Selskabslojer.Platform.Application.Common.Results;
 using Selskabslojer.Platform.Domain.Enums;
 
@@ -7,7 +8,8 @@ namespace Selskabslojer.Platform.Application.Features.Sessions.StartSession
 {
     public sealed class StartSessionCommandHandler(
         IGameSessionRepository sessionRepository,
-        IEnumerable<IGameModule> gameModules)
+        IEnumerable<IGameModule> gameModules,
+        ISessionAccessTokenService accessTokenService)
     {
         public async Task<Result> Handle(
        StartSessionCommand command,
@@ -26,6 +28,19 @@ namespace Selskabslojer.Platform.Application.Features.Sessions.StartSession
             if (session.Status != GameSessionStatus.Lobby)
                 return Result.Failure(
                     StartSessionErrors.SessionAlreadyStarted);
+
+            var accessTokenHash = accessTokenService.Hash(command.AccessToken);
+
+            var member = session.Members.FirstOrDefault(
+                m => m.TokenHash == accessTokenHash);
+
+            if (member is null)
+                return Result.Failure(
+                    StartSessionErrors.MemberNotFound);
+
+            if (member is not { Role: SessionMemberRole.Host })
+                return Result.Failure(
+                    StartSessionErrors.MemberNotHost);
 
             // 3. Find gamemodule
             var gameModule = gameModules.FirstOrDefault(

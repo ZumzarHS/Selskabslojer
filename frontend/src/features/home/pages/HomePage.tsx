@@ -60,6 +60,7 @@ export function HomePage() {
       });
 
       sessionStorage.setItem("sessionAccessToken", result.accessToken);
+      sessionStorage.setItem("sessionMemberId", result.memberId);
 
       navigate(`/sessions/${encodeURIComponent(code)}`);
     } catch {

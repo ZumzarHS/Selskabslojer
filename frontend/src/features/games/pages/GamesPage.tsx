@@ -58,10 +58,8 @@ export function GamesPage() {
                 gameId: selectedGame.id,
                 hostDisplayName: hostDisplayName.trim(),
             });
-            sessionStorage.setItem(
-                "sessionAccessToken",
-                session.accessToken,
-            );
+            sessionStorage.setItem("sessionAccessToken", session.accessToken);
+            sessionStorage.setItem("sessionMemberId", session.memberId);
             navigate(`/sessions/${session.sessionCode}`);
         } catch {
             setCreateSessionError("Kunne ikke oprette spillet. Prøv igen.");

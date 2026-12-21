@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import {
     Alert,
     Box,
+    Button,
     Card,
     CardContent,
     Chip,
@@ -12,7 +13,7 @@ import {
     Typography,
 } from "@mui/material";
 import { useParams } from "react-router";
-import { getSession } from "../../../api/sessionsApi";
+import { getSession, startSession } from "../../../api/sessionsApi";
 import type { GetSessionResult } from "../types/GetSessionResult";
 
 export function LobbyPage() {
@@ -21,6 +22,8 @@ export function LobbyPage() {
     const [session, setSession] = useState<GetSessionResult | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [isStarting, setIsStarting] = useState(false);
+    const [startError, setStartError] = useState<string | null>(null);
 
     useEffect(() => {
         async function loadSession() {
@@ -62,6 +65,46 @@ export function LobbyPage() {
             </Container>
         );
     }
+
+    async function handleStartSession() {
+        if (!sessionCode) return;
+
+        const code = sessionCode.trim().toUpperCase();
+
+        if (!code) return;
+
+        setStartError(null);
+
+        const accessToken = sessionStorage.getItem("sessionAccessToken");
+
+        if (!accessToken) {
+            setStartError("Du mangler adgang til sessionen.");
+            return;
+        }
+
+        setIsStarting(true);
+
+        try {
+            await startSession(code, accessToken);
+
+            setSession((currentSession) =>
+                currentSession
+                    ? { ...currentSession, status: "InProgress" }
+                    : currentSession
+            );
+        } catch {
+            setStartError("Kunne ikke starte spillet. Prøv igen.");
+        } finally {
+            setIsStarting(false);
+        }
+    }
+    const currentMemberId = sessionStorage.getItem("sessionMemberId");
+
+    const currentMember = session.members.find(
+        (member) => member.memberId === currentMemberId
+    );
+
+    const isHost = currentMember?.role === "Host";
 
     return (
         <Container maxWidth="md" sx={{ py: 4 }}>
@@ -107,7 +150,7 @@ export function LobbyPage() {
 
                     <Stack spacing={1}>
                         {session.members.map((member) => (
-                            <Card key={member.id} variant="outlined">
+                            <Card key={member.memberId} variant="outlined">
                                 <CardContent>
                                     <Stack
                                         direction="row"
@@ -144,6 +187,24 @@ export function LobbyPage() {
                             </Card>
                         ))}
                     </Stack>
+                </Box>
+                {startError && (
+                    <Alert severity="error">
+                        {startError}
+                    </Alert>
+                )}
+                <Box>
+                    {isHost && (
+                        <Button
+                            variant="contained"
+                            color="primary"
+                            fullWidth
+                            onClick={handleStartSession}
+                            disabled={isStarting || session.status !== "Lobby"}
+                        >
+                            {isStarting ? "Starter spillet..." : "Start spillet"}
+                        </Button>
+                    )}
                 </Box>
             </Stack>
         </Container>

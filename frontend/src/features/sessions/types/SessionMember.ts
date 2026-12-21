@@ -1,5 +1,5 @@
 export interface SessionMember {
-  id: string;
+  memberId: string;
   displayName: string;
   role: string;
   connectionStatus: string;

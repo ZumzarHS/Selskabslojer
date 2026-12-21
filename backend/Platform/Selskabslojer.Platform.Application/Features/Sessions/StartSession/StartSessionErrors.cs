@@ -21,5 +21,17 @@ namespace Selskabslojer.Platform.Application.Features.Sessions.StartSession
                 "StartSession.GameModuleNotFound",
                 "The game module could not be found.",
                 ErrorType.Failure);
+
+        public static readonly Error MemberNotFound =
+         new(
+             "StartSession.MemberNotFound",
+             "The member could not be found.",
+             ErrorType.NotFound);
+
+        public static readonly Error MemberNotHost =
+            new(
+                "StartSession.MemberNotHost",
+                "The member is not the host of the session.",
+                ErrorType.Failure);
     }
 }

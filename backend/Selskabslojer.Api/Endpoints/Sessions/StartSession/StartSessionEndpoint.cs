@@ -13,11 +13,26 @@ public static class StartSessionEndpoint
     }
     private static async Task<IResult> StartSession(
         string sessionCode,
+        HttpContext httpContext,
         StartSessionCommandHandler handler,
         CancellationToken ct)
     {
+        var authorizationHeader = httpContext.Request.Headers.Authorization.ToString();
+
+        if (!authorizationHeader.StartsWith(
+        "Bearer ",
+        StringComparison.OrdinalIgnoreCase))
+        {
+            return Results.Unauthorized();
+        }
+
+        var accessToken = authorizationHeader["Bearer ".Length..].Trim();
+
+        if (string.IsNullOrWhiteSpace(accessToken))
+            return Results.Unauthorized();
+
         var command = new StartSessionCommand(
-            sessionCode);
+            sessionCode, accessToken);
 
         var result = await handler.Handle(command, ct);
 
