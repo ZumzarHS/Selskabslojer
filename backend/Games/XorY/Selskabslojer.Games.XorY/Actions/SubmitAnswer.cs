@@ -57,8 +57,11 @@ public static class SubmitAnswer
         if (!players.Any(p => p.MemberId == player.MemberId))
             return Result<GameActionResult>.Failure(XorYGameErrors.PlayerNotFound);
 
-        if (player.Role != SessionMemberRole.Player)
+        if (player.Role != SessionMemberRole.Player &&
+            !(player.Role == SessionMemberRole.Host && gameConfiguration.HostParticipates))
+        {
             return Result<GameActionResult>.Failure(XorYGameErrors.AnswerNotAllowed);
+        }
 
         // 5. Validate that the answer is X or Y.
         if (gameState.IsRevealed)

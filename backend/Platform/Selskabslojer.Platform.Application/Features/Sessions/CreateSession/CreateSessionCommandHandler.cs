@@ -12,6 +12,7 @@ public sealed class CreateSessionCommandHandler(
     IGameRepository gameRepository,
     IGameSessionRepository sessionRepository,
     IGameTemplateRegistry templateRegistry,
+    IEnumerable<IGameModule> gameModules,
     ISessionCodeGenerator sessionCodeGenerator,
     ISessionAccessTokenService accessTokenService)
 {
@@ -39,6 +40,26 @@ public sealed class CreateSessionCommandHandler(
         if (template is null)
             return Result<CreateSessionResult>.Failure(
                 CreateSessionErrors.TemplateNotFound);
+
+        var gameModule = gameModules.FirstOrDefault(
+            module => module.TemplateKey == game.TemplateKey);
+
+        if (gameModule is null)
+            return Result<CreateSessionResult>.Failure(
+                CreateSessionErrors.TemplateNotFound);
+
+        if (command.HostParticipates && !gameModule.SupportsHostParticipation)
+            return Result<CreateSessionResult>.Failure(
+                CreateSessionErrors.HostParticipationNotSupported);
+
+        var sessionConfigurationResult = gameModule.CreateSessionConfiguration(
+            game.Configuration,
+            command.HostParticipates);
+
+        if (sessionConfigurationResult.IsFailure)
+            return Result<CreateSessionResult>.Failure(sessionConfigurationResult.Error);
+
+        var sessionConfiguration = sessionConfigurationResult.Value;
 
         // 4. Generate unique session code
         const int maxAttempts = 5;
@@ -71,7 +92,8 @@ public sealed class CreateSessionCommandHandler(
             template.Version,
             DateTime.UtcNow,
             command.HostDisplayName,
-            accessToken.TokenHash);
+            accessToken.TokenHash,
+            sessionConfiguration);
 
         // 7. Save session
         await sessionRepository.AddAsync(session, cancellationToken);

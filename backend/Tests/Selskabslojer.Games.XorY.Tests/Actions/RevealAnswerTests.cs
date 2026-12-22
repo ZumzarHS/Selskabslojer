@@ -21,15 +21,22 @@ public sealed class RevealAnswerTests
     private static readonly GamePlayer Host =
         new(HostId, "Host", SessionMemberRole.Host);
 
-    [Fact]
-    public void Execute_HostRevealsAnswer_PreservesQuestionAndAnswers()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Execute_HostRevealsAnswer_PreservesQuestionAndAnswers(
+        bool hostParticipates)
     {
         // Arrange
         var answers = $$"""[{"memberId":"{{PlayerId}}","answer":"X"},{"memberId":"33333333-3333-3333-3333-333333333333","answer":"Y"}]""";
         var state = CreateState(currentQuestionIndex: 1, answers: answers);
 
         // Act
-        var result = Execute(Host, [Player, Host], state: state);
+        var result = Execute(
+            Host,
+            [Player, Host],
+            state: state,
+            hostParticipates: hostParticipates);
 
         // Assert
         Assert.True(result.IsSuccess);
@@ -49,7 +56,10 @@ public sealed class RevealAnswerTests
     public void Execute_PlayerAttemptsToReveal_ReturnsHostOnlyAction()
     {
         // Act
-        var result = Execute(Player, [Player, Host]);
+        var result = Execute(
+            Player,
+            [Player, Host],
+            hostParticipates: true);
 
         // Assert
         Assert.True(result.IsFailure);
@@ -133,13 +143,15 @@ public sealed class RevealAnswerTests
 
     private static JsonElement CreateConfiguration(
         string optionX = "Laks",
-        string optionY = "Hval")
+        string optionY = "Hval",
+        bool hostParticipates = false)
     {
         return JsonElement.Parse(
             $$"""
             {
                 "optionX": "{{optionX}}",
                 "optionY": "{{optionY}}",
+                "hostParticipates": {{hostParticipates.ToString().ToLowerInvariant()}},
                 "questions": [
                     {
                         "text": "Hvilket dyr er et pattedyr?",
@@ -175,10 +187,11 @@ public sealed class RevealAnswerTests
             IReadOnlyCollection<GamePlayer> players,
             bool isRevealed = false,
             JsonElement? configuration = null,
-            JsonElement? state = null)
+            JsonElement? state = null,
+            bool hostParticipates = false)
     {
         return RevealAnswer.Execute(
-            configuration: configuration ?? CreateConfiguration(),
+            configuration: configuration ?? CreateConfiguration(hostParticipates: hostParticipates),
             state: state ?? CreateState(isRevealed: isRevealed),
             player: player,
             players: players);

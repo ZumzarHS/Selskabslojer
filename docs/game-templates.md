@@ -44,11 +44,11 @@ Eksempel:
 8. Værten går videre til næste spørgsmål.
 
 ### Værtens rolle
-- Værten styrer spillets progression.
-- Værten kan afslutte en svarrunde, selvom ikke alle spillere har svaret.
-- Værten kan deltage som spiller, hvis det er valgt ved opstart.
-- Værten har ikke adgang til individuelle svar eller spillernes resultater.
-
+- X or Y understøtter værtsdeltagelse. Værten vælger ved sessionsoprettelse, om vedkommende vil deltage.
+- Værtens valg gemmes i sessionens konfigurationssnapshot og ændrer ikke spillets delte konfiguration.
+- Værten kan aldrig se andre spilleres individuelle svar. Efter afsløring vises den samlede svarfordeling.
+- Hvis værten deltager, kan værten også se sit eget svar.
+- 
 ### Spillets afslutning
 - Spillet afsluttes, når alle spørgsmål er blevet gennemgået.
 - Der er ikke noget pointsystem eller nogen samlet vinder.

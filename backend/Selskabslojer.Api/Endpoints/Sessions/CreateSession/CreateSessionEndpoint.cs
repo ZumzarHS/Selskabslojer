@@ -19,7 +19,8 @@ public static class CreateSessionEndpoint
     {
         var command = new CreateSessionCommand(
             request.GameId,
-            request.HostDisplayName);
+            request.HostDisplayName,
+            request.HostParticipates);
 
         var result = await handler.Handle(command, ct);
 

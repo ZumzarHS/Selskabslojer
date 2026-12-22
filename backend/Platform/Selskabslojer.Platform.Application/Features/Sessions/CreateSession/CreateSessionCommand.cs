@@ -2,5 +2,6 @@
 {
     public sealed record CreateSessionCommand(
         Guid GameId,
-        string HostDisplayName);
+        string HostDisplayName,
+        bool HostParticipates = false);
 }

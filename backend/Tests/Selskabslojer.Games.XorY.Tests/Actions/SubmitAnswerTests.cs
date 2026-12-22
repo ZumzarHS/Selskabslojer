@@ -63,6 +63,23 @@ public sealed class SubmitAnswerTests
     }
 
     [Fact]
+    public void Execute_HostParticipates_HostCanSubmitAnswer()
+    {
+        // Act
+        var result = Execute(
+            player: Host,
+            players: [Player, Host],
+            payload: """{"answer":"Y"}""",
+            hostParticipates: true);
+
+        // Assert
+        Assert.True(result.IsSuccess);
+        var answer = Assert.Single(result.Value.State.GetProperty("answers").EnumerateArray());
+        Assert.Equal(HostId, answer.GetProperty("memberId").GetGuid());
+        Assert.Equal("Y", answer.GetProperty("answer").GetString());
+    }
+
+    [Fact]
     public void Execute_PlayerNotInSession_ReturnsPlayerNotFound()
     {
         // Arrange
@@ -141,13 +158,14 @@ public sealed class SubmitAnswerTests
         Assert.Equal(XorYGameErrors.InvalidAction, result.Error);
     }
 
-    private static JsonElement CreateConfiguration()
+    private static JsonElement CreateConfiguration(bool hostParticipates = false)
     {
         return JsonElement.Parse(
-            """
+            $$"""
             {
                 "optionX": "Laks",
                 "optionY": "Hval",
+                "hostParticipates": {{hostParticipates.ToString().ToLowerInvariant()}},
                 "questions": [
                     {
                         "text": "Hvilket dyr er et pattedyr?",
@@ -183,10 +201,11 @@ public sealed class SubmitAnswerTests
             IReadOnlyCollection<GamePlayer> players,
             string payload,
             bool isRevealed = false,
-            JsonElement? state = null)
+            JsonElement? state = null,
+            bool hostParticipates = false)
     {
         return SubmitAnswer.Execute(
-            configuration: CreateConfiguration(),
+            configuration: CreateConfiguration(hostParticipates),
             state: state ?? CreateState(isRevealed),
             player: player,
             players: players,

@@ -10,4 +10,5 @@ public sealed record HostGameView(
     string? CorrectAnswer,
     string? Explanation,
     int? AnswerCountX,
-    int? AnswerCountY);
+    int? AnswerCountY,
+    string? MyAnswer = null);

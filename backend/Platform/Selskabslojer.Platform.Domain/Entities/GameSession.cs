@@ -40,7 +40,8 @@ public class GameSession
         int templateVersion,
         DateTime createdAtUtc,
         string hostDisplayName,
-        string hostTokenHash)
+        string hostTokenHash,
+        JsonElement? configurationSnapshot = null)
     {
         ArgumentNullException.ThrowIfNull(game);
         ArgumentException.ThrowIfNullOrWhiteSpace(sessionCode);
@@ -54,7 +55,9 @@ public class GameSession
         Status = GameSessionStatus.Lobby;
         TemplateKey = game.TemplateKey;
         TemplateVersion = templateVersion;
-        ConfigurationSnapshot = game.Configuration.Clone();
+        ConfigurationSnapshot = CloneObject(
+            configurationSnapshot ?? game.Configuration,
+            nameof(configurationSnapshot));
         State = JsonSerializer.SerializeToElement(new { });
         CreatedAtUtc = createdAtUtc;
         _members.Add(new SessionMember(

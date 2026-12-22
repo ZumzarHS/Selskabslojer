@@ -19,6 +19,11 @@ public static class CreateSessionErrors
             "The game template is not registered.",
             ErrorType.NotFound);
 
+    public static readonly Error HostParticipationNotSupported =
+        new("Sessions.HostParticipationNotSupported",
+            "The selected game does not support host participation.",
+            ErrorType.Validation);
+
     public static readonly Error SessionCodeGenerationFailed =
         new("Sessions.SessionCodeGenerationFailed",
             "A unique session code could not be generated.",

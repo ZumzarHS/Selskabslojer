@@ -15,6 +15,91 @@ public class XorYGameModuleTests
 
     private readonly XorYGameModule _module = new();
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void CreateSessionConfiguration_OverridesOnlySessionHostChoice(
+        bool hostParticipates)
+    {
+        // Arrange
+        var originalConfiguration = JsonSerializer.SerializeToElement(
+            new XorYConfiguration(
+                "Laks",
+                "Hval",
+                [new XorYQuestion("Hvilket dyr er et pattedyr?", "Y")],
+                HostParticipates: !hostParticipates),
+            SerializerOptions);
+        var originalHostParticipation =
+            originalConfiguration.GetProperty("hostParticipates").GetBoolean();
+
+        // Act
+        var result = _module.CreateSessionConfiguration(
+            originalConfiguration,
+            hostParticipates);
+
+        // Assert
+        Assert.True(result.IsSuccess);
+        var sessionConfiguration =
+            result.Value.Deserialize<XorYConfiguration>(SerializerOptions);
+        Assert.NotNull(sessionConfiguration);
+        Assert.Equal(hostParticipates, sessionConfiguration.HostParticipates);
+        Assert.Equal(
+            !hostParticipates,
+            originalConfiguration.GetProperty("hostParticipates").GetBoolean());
+        Assert.Equal(!hostParticipates, originalHostParticipation);
+        Assert.True(_module.SupportsHostParticipation);
+    }
+
+    [Fact]
+    public void Initialize_WhenHostParticipationIsMissing_DefaultsToFalse()
+    {
+        // Arrange
+        using var configuration = JsonDocument.Parse(
+            """
+            {
+                "optionX": "Laks",
+                "optionY": "Hval",
+                "questions": [
+                    { "text": "Hvilket dyr er et pattedyr?", "correctAnswer": "Y" }
+                ]
+            }
+            """);
+
+        // Act
+        var deserializedConfiguration =
+            XorYGameSerializer.DeserializeConfiguration(configuration.RootElement);
+        var result = _module.Initialize(configuration.RootElement, []);
+
+        // Assert
+        Assert.True(deserializedConfiguration.IsSuccess);
+        Assert.False(deserializedConfiguration.Value.HostParticipates);
+        Assert.True(result.IsSuccess);
+    }
+
+    [Fact]
+    public void Initialize_WhenHostParticipationIsNotBoolean_ReturnsInvalidConfiguration()
+    {
+        // Arrange
+        using var configuration = JsonDocument.Parse(
+            """
+            {
+                "optionX": "Laks",
+                "optionY": "Hval",
+                "hostParticipates": "yes",
+                "questions": [
+                    { "text": "Hvilket dyr er et pattedyr?", "correctAnswer": "Y" }
+                ]
+            }
+            """);
+
+        // Act
+        var result = _module.Initialize(configuration.RootElement, []);
+
+        // Assert
+        Assert.True(result.IsFailure);
+        Assert.Equal(XorYGameErrors.InvalidConfiguration, result.Error);
+    }
+
     [Fact]
     public void GetGameView_WhenHostRequestsView_ReturnsAggregatedAnswers()
     {
@@ -64,10 +149,60 @@ public class XorYGameModuleTests
         Assert.NotNull(view);
         Assert.Equal("Hvilket dyr er et pattedyr?", view.Question);
         Assert.Equal(2, view.AnsweredCount);
-        Assert.Equal(3, view.TotalPlayers);
+        Assert.Equal(2, view.TotalPlayers);
         Assert.Equal("Y", view.CorrectAnswer);
         Assert.Equal(1, view.AnswerCountX);
         Assert.Equal(1, view.AnswerCountY);
+        Assert.Null(view.MyAnswer);
+    }
+
+    [Fact]
+    public void GetGameView_WhenParticipatingHostRequestsView_ReturnsOnlyOwnAnswer()
+    {
+        // Arrange
+        var hostId = Guid.NewGuid();
+        var playerId = Guid.NewGuid();
+        var players = new[]
+        {
+            new GamePlayer(hostId, "Host", SessionMemberRole.Host),
+            new GamePlayer(playerId, "Player", SessionMemberRole.Player)
+        };
+        var configuration = new XorYConfiguration(
+            "Laks",
+            "Hval",
+            [new XorYQuestion("Hvilket dyr er et pattedyr?", "Y")],
+            HostParticipates: true);
+        var state = new GameState(
+            CurrentQuestionIndex: 0,
+            IsRevealed: true,
+            Answers:
+            [
+                new PlayerAnswer(hostId, "Y"),
+                new PlayerAnswer(playerId, "X")
+            ]);
+
+        // Act
+        var result = _module.GetGameView(
+            JsonSerializer.SerializeToElement(configuration, SerializerOptions),
+            JsonSerializer.SerializeToElement(state, SerializerOptions),
+            players[0],
+            players);
+
+        // Assert
+        Assert.True(result.IsSuccess);
+        var view = result.Value.Deserialize<HostGameView>(SerializerOptions);
+        Assert.NotNull(view);
+        Assert.Equal(2, view.AnsweredCount);
+        Assert.Equal(2, view.TotalPlayers);
+        Assert.Equal("Y", view.MyAnswer);
+        Assert.Equal(1, view.AnswerCountX);
+        Assert.Equal(1, view.AnswerCountY);
+        Assert.False(result.Value.TryGetProperty("answers", out _));
+        Assert.DoesNotContain(
+            result.Value.EnumerateObject(),
+            property => property.Value.ValueKind == JsonValueKind.String &&
+                property.Value.GetString() == "X");
+        Assert.DoesNotContain(playerId.ToString(), result.Value.ToString(), StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]

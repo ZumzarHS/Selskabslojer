@@ -17,6 +17,24 @@ public sealed class XorYGameModule : IGameModule
 
     public string TemplateKey => "xor-y";
 
+    public bool SupportsHostParticipation => true;
+
+    public Result<JsonElement> CreateSessionConfiguration(
+        JsonElement gameConfiguration,
+        bool hostParticipates)
+    {
+        var configurationResult =
+            XorYGameSerializer.DeserializeConfiguration(gameConfiguration);
+
+        if (configurationResult.IsFailure)
+            return Result<JsonElement>.Failure(configurationResult.Error);
+
+        return Result<JsonElement>.Success(
+            JsonSerializer.SerializeToElement(
+                configurationResult.Value with { HostParticipates = hostParticipates },
+                SerializerOptions));
+    }
+
     public Result<JsonElement> Initialize(
           JsonElement configuration,
           IReadOnlyCollection<GamePlayer> players)
@@ -86,7 +104,7 @@ public sealed class XorYGameModule : IGameModule
 
         if (player.Role == SessionMemberRole.Host)
         {
-            view = CreateHostView(gameConfiguration, gameState, players);
+            view = CreateHostView(gameConfiguration, gameState, player, players);
         }
         else
         {
@@ -104,6 +122,7 @@ public sealed class XorYGameModule : IGameModule
     private static HostGameView CreateHostView(
         XorYConfiguration configuration,
         GameState state,
+        GamePlayer host,
         IReadOnlyCollection<GamePlayer> players)
     {
         var currentQuestion = configuration.Questions[state.CurrentQuestionIndex];
@@ -112,6 +131,11 @@ public sealed class XorYGameModule : IGameModule
 
         var answerCountX = state.Answers.Count(a => a.Answer == "X");
         var answerCountY = state.Answers.Count(a => a.Answer == "Y");
+        var totalPlayers = players.Count(p => p.Role == SessionMemberRole.Player) +
+            (configuration.HostParticipates ? 1 : 0);
+        var myAnswer = configuration.HostParticipates
+            ? state.Answers.FirstOrDefault(answer => answer.MemberId == host.MemberId)?.Answer
+            : null;
 
         return new HostGameView(
             Question: currentQuestion.Text,
@@ -119,11 +143,12 @@ public sealed class XorYGameModule : IGameModule
             OptionY: configuration.OptionY,
             IsRevealed: state.IsRevealed,
             AnsweredCount: answeredCount,
-            TotalPlayers: players.Count,
+            TotalPlayers: totalPlayers,
             CorrectAnswer: state.IsRevealed ? currentQuestion.CorrectAnswer : null,
             Explanation: state.IsRevealed ? currentQuestion.Explanation : null,
             AnswerCountX: state.IsRevealed ? answerCountX : null,
-            AnswerCountY: state.IsRevealed ? answerCountY : null);
+            AnswerCountY: state.IsRevealed ? answerCountY : null,
+            MyAnswer: myAnswer);
     }
 
     private static PlayerGameView CreatePlayerView(

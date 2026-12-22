@@ -8,9 +8,24 @@ namespace Selskabslojer.Platform.Tests.Fakes;
 public sealed class FakeGameModule(
     Result<JsonElement> initializationResult,
     Result<JsonElement>? gameViewResult = null,
-    Result<GameActionResult>? actionResult = null) : IGameModule
+    Result<GameActionResult>? actionResult = null,
+    bool supportsHostParticipation = false,
+    Func<JsonElement, bool, Result<JsonElement>>? sessionConfigurationFactory = null) : IGameModule
 {
     public string TemplateKey => "xor-y";
+
+    public bool SupportsHostParticipation => supportsHostParticipation;
+
+    public bool? ReceivedHostParticipates { get; private set; }
+
+    public Result<JsonElement> CreateSessionConfiguration(
+        JsonElement gameConfiguration,
+        bool hostParticipates)
+    {
+        ReceivedHostParticipates = hostParticipates;
+        return sessionConfigurationFactory?.Invoke(gameConfiguration, hostParticipates)
+            ?? Result<JsonElement>.Success(gameConfiguration.Clone());
+    }
 
     public int InitializeCallCount { get; private set; }
 

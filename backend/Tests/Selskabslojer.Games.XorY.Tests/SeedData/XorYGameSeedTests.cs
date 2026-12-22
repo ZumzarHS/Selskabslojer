@@ -13,6 +13,7 @@ public class XorYGameSeedTests
 
         Assert.Equal("Laks", configuration.GetProperty("optionX").GetString());
         Assert.Equal("Hval", configuration.GetProperty("optionY").GetString());
+        Assert.False(configuration.GetProperty("hostParticipates").GetBoolean());
 
         var questions = configuration.GetProperty("questions");
         Assert.True(questions.GetArrayLength() >= 2);

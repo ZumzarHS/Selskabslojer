@@ -2,4 +2,5 @@
 
 public sealed record CreateSessionRequest(
     Guid GameId,
-    string HostDisplayName);
+    string HostDisplayName,
+    bool HostParticipates = false);

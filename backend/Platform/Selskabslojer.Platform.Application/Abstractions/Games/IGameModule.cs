@@ -7,6 +7,12 @@ public interface IGameModule
 {
     string TemplateKey { get; }
 
+    bool SupportsHostParticipation { get; }
+
+    Result<JsonElement> CreateSessionConfiguration(
+        JsonElement gameConfiguration,
+        bool hostParticipates);
+
     Result<JsonElement> Initialize(
         JsonElement configuration,
         IReadOnlyCollection<GamePlayer> players);

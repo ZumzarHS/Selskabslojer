@@ -29,12 +29,14 @@ public sealed class CreateSessionCommandHandlerTests
             ["TAKEN1", "FREE22"]);
 
         var accessTokenService = new FakeSessionAccessTokenService();
+        var gameModule = CreateGameModule();
 
         var handler = CreateHandler(
             gameRepository,
             sessionRepository,
             codeGenerator,
-            accessTokenService);
+            accessTokenService,
+            gameModule);
 
         var command = new CreateSessionCommand(
             game.Id,
@@ -61,8 +63,75 @@ public sealed class CreateSessionCommandHandlerTests
         Assert.Equal("Test Host", host.DisplayName);
         Assert.Equal("hashed-access-token", host.TokenHash);
         Assert.Equal(host.Id, result.Value.MemberId);
+        Assert.False(gameModule.ReceivedHostParticipates);
+        Assert.Equal(game.Configuration.GetRawText(),
+            sessionRepository.AddedSession.ConfigurationSnapshot.GetRawText());
 
         Assert.Equal(2, codeGenerator.GenerateCalls);
+    }
+
+    [Fact]
+    public async Task Handle_WhenHostChoosesParticipation_PassesChoiceToGameModule()
+    {
+        // Arrange
+        var game = CreateGame();
+        var sessionRepository = new FakeGameSessionRepository();
+        var gameModule = new FakeGameModule(
+            Selskabslojer.Platform.Application.Common.Results.Result<System.Text.Json.JsonElement>.Success(
+                System.Text.Json.JsonSerializer.SerializeToElement(new { })),
+            supportsHostParticipation: true,
+            sessionConfigurationFactory: (_, hostParticipates) =>
+                Selskabslojer.Platform.Application.Common.Results.Result<System.Text.Json.JsonElement>.Success(
+                    System.Text.Json.JsonSerializer.SerializeToElement(new { hostParticipates })));
+        var handler = CreateHandler(
+            new FakeGameRepository([game]),
+            sessionRepository,
+            new FakeSessionCodeGenerator(["FREE22"]),
+            new FakeSessionAccessTokenService(),
+            gameModule);
+        var command = new CreateSessionCommand(
+            game.Id,
+            "Test Host",
+            HostParticipates: true);
+
+        // Act
+        var result = await handler.Handle(command);
+
+        // Assert
+        Assert.True(result.IsSuccess);
+        Assert.True(gameModule.ReceivedHostParticipates);
+        Assert.False(game.Configuration.TryGetProperty("hostParticipates", out _));
+        Assert.True(
+            sessionRepository.AddedSession!.ConfigurationSnapshot
+                .GetProperty("hostParticipates").GetBoolean());
+    }
+
+    [Fact]
+    public async Task Handle_WhenGameDoesNotSupportHostParticipation_ReturnsFailure()
+    {
+        // Arrange
+        var game = CreateGame();
+        var sessionRepository = new FakeGameSessionRepository();
+        var gameModule = CreateGameModule(supportsHostParticipation: false);
+        var handler = CreateHandler(
+            new FakeGameRepository([game]),
+            sessionRepository,
+            new FakeSessionCodeGenerator(),
+            new FakeSessionAccessTokenService(),
+            gameModule);
+        var command = new CreateSessionCommand(
+            game.Id,
+            "Test Host",
+            HostParticipates: true);
+
+        // Act
+        var result = await handler.Handle(command);
+
+        // Assert
+        Assert.True(result.IsFailure);
+        Assert.Equal(CreateSessionErrors.HostParticipationNotSupported, result.Error);
+        Assert.Null(sessionRepository.AddedSession);
+        Assert.Null(gameModule.ReceivedHostParticipates);
     }
 
     [Fact]
@@ -97,7 +166,8 @@ public sealed class CreateSessionCommandHandlerTests
             new FakeGameRepository([game]),
             new FakeGameSessionRepository(),
             new FakeSessionCodeGenerator(),
-            new FakeSessionAccessTokenService());
+            new FakeSessionAccessTokenService(),
+            CreateGameModule());
 
         var command = new CreateSessionCommand(
             game.Id,
@@ -121,6 +191,7 @@ public sealed class CreateSessionCommandHandlerTests
             new FakeGameRepository([game]),
             new FakeGameSessionRepository(),
             new FakeGameTemplateRegistry(null),
+            [CreateGameModule()],
             new FakeSessionCodeGenerator(),
             new FakeSessionAccessTokenService());
 
@@ -154,15 +225,26 @@ public sealed class CreateSessionCommandHandlerTests
         IGameRepository gameRepository,
         IGameSessionRepository sessionRepository,
         FakeSessionCodeGenerator codeGenerator,
-        FakeSessionAccessTokenService accessTokenService)
+        FakeSessionAccessTokenService accessTokenService,
+        FakeGameModule? gameModule = null)
     {
         return new CreateSessionCommandHandler(
             gameRepository,
             sessionRepository,
             new FakeGameTemplateRegistry(
                 new GameTemplateDescriptor("xor-y", 1)),
+            [gameModule ?? CreateGameModule()],
             codeGenerator,
             accessTokenService);
+    }
+
+    private static FakeGameModule CreateGameModule(
+        bool supportsHostParticipation = false)
+    {
+        return new FakeGameModule(
+            Selskabslojer.Platform.Application.Common.Results.Result<System.Text.Json.JsonElement>.Success(
+                System.Text.Json.JsonSerializer.SerializeToElement(new { })),
+            supportsHostParticipation: supportsHostParticipation);
     }
 
     private sealed class FakeGameTemplateRegistry(
