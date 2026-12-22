@@ -1,0 +1,105 @@
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router";
+import { executeGameAction, getGameState } from "../../../../api/sessionsApi";
+import type { ExecuteGameActionResult } from "../../../sessions/types/ExecuteGameActionResult";
+import { QuestionView } from "../components/QuestionView";
+import { RevealView } from "../components/RevealView";
+import { Button } from "@mui/material";
+
+
+export function XorYGamePage() {
+    const { sessionCode } = useParams();
+    const accessToken = sessionStorage.getItem("sessionAccessToken");
+    const [result, setResult] = useState<ExecuteGameActionResult | null>(null);
+    const navigate = useNavigate();
+
+
+    useEffect(() => {
+        if (!sessionCode || !accessToken) return;
+
+        const code = sessionCode;
+        const token = accessToken;
+
+        async function fetchGameState() {
+            const gameView = await getGameState(code, token);
+            setResult({
+                gameView,
+                sessionStatus: "InProgress"
+            });
+        }
+
+        fetchGameState();
+    }, [sessionCode, accessToken]);
+
+    async function handleRevealAnswer() {
+        if (!sessionCode || !accessToken) return;
+
+        const result = await executeGameAction(
+            sessionCode,
+            accessToken,
+            "RevealAnswer",
+        );
+
+        setResult(result);
+    }
+    async function handleNextQuestion() {
+        if (!sessionCode || !accessToken) return;
+
+        const result = await executeGameAction(
+            sessionCode,
+            accessToken,
+            "NextQuestion",
+        );
+
+        setResult(result);
+    }
+
+    if (!result) {
+        return <div>Indlæser spillet...</div>;
+    }
+
+    if (result.sessionStatus === "Completed") {
+        return (
+            <div>
+                <h2>Spillet er slut!</h2>
+
+                <Button onClick={() => navigate("/")}>
+                    Til forsiden
+                </Button>
+
+                <Button onClick={() => navigate("/games")}>
+                    Nyt spil
+                </Button>
+            </div>
+        );
+    }
+
+    const gameView = result.gameView;
+
+    if ("question" in gameView) {
+        if (gameView.isRevealed) {
+            return (
+                <RevealView
+                    optionX={gameView.optionX}
+                    optionY={gameView.optionY}
+                    correctAnswer={gameView.correctAnswer}
+                    explanation={gameView.explanation}
+                    answerCountX={gameView.answerCountX}
+                    answerCountY={gameView.answerCountY}
+                    onNextQuestion={handleNextQuestion}
+                />
+            );
+        }
+
+        return (
+            <QuestionView
+                question={gameView.question}
+                answeredCount={gameView.answeredCount}
+                totalPlayers={gameView.totalPlayers}
+                onRevealAnswer={handleRevealAnswer}
+            />
+        );
+    }
+
+    return <div>Spillet er i gang...</div>;
+}

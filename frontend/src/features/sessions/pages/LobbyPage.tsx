@@ -12,13 +12,13 @@ import {
     Stack,
     Typography,
 } from "@mui/material";
-import { useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import { getSession, startSession } from "../../../api/sessionsApi";
 import type { GetSessionResult } from "../types/GetSessionResult";
 
 export function LobbyPage() {
     const { sessionCode } = useParams();
-
+    const navigate = useNavigate();
     const [session, setSession] = useState<GetSessionResult | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -67,7 +67,7 @@ export function LobbyPage() {
     }
 
     async function handleStartSession() {
-        if (!sessionCode) return;
+        if (!sessionCode || !session) return;
 
         const code = sessionCode.trim().toUpperCase();
 
@@ -87,11 +87,7 @@ export function LobbyPage() {
         try {
             await startSession(code, accessToken);
 
-            setSession((currentSession) =>
-                currentSession
-                    ? { ...currentSession, status: "InProgress" }
-                    : currentSession
-            );
+            navigate(`/sessions/${code}/${session.templateKey}`);
         } catch {
             setStartError("Kunne ikke starte spillet. Prøv igen.");
         } finally {

@@ -35,7 +35,11 @@ public sealed class ExecuteGameActionCommandHandlerTests
 
         Assert.Equal(
             "Test game view",
-            result.Value.GetProperty("message").GetString());
+            result.Value.GameView.GetProperty("message").GetString());
+
+        Assert.Equal(
+            GameSessionStatus.InProgress,
+            result.Value.SessionStatus);
 
         Assert.Equal(1, gameModule.ExecuteGameActionCallCount);
         Assert.Equal(1, gameModule.GetGameViewCallCount);
@@ -245,6 +249,7 @@ public sealed class ExecuteGameActionCommandHandlerTests
         Assert.True(result.IsSuccess);
         Assert.Equal(GameSessionStatus.InProgress, session.Status);
         Assert.Null(session.EndedAtUtc);
+        Assert.Equal(GameSessionStatus.InProgress, result.Value.SessionStatus);
     }
 
     [Fact]
@@ -269,6 +274,7 @@ public sealed class ExecuteGameActionCommandHandlerTests
         // Assert
         Assert.True(result.IsSuccess);
         Assert.Equal(GameSessionStatus.Completed, session.Status);
+        Assert.Equal(GameSessionStatus.Completed, result.Value.SessionStatus);
         Assert.NotNull(session.EndedAtUtc);
         Assert.Equal(1, repository.UpdateCallCount);
     }

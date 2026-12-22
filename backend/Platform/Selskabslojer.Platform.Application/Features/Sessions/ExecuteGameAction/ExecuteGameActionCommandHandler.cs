@@ -12,7 +12,7 @@ public sealed class ExecuteGameActionCommandHandler(
     IEnumerable<IGameModule> gameModules,
     ISessionAccessTokenService accessTokenService)
 {
-    public async Task<Result<JsonElement>> Handle(
+    public async Task<Result<ExecuteGameActionResult>> Handle(
         ExecuteGameActionCommand command,
         CancellationToken cancellationToken = default)
     {
@@ -22,11 +22,11 @@ public sealed class ExecuteGameActionCommandHandler(
             cancellationToken);
 
         if (session is null)
-            return Result<JsonElement>.Failure(
+            return Result<ExecuteGameActionResult>.Failure(
                 ExecuteGameActionErrors.SessionNotFound);
 
         if (session.Status != GameSessionStatus.InProgress)
-            return Result<JsonElement>.Failure(
+            return Result<ExecuteGameActionResult>.Failure(
                 ExecuteGameActionErrors.SessionNotInProgress);
 
         // 2. Authenticate member
@@ -36,7 +36,7 @@ public sealed class ExecuteGameActionCommandHandler(
             m => m.TokenHash == accessTokenHash);
 
         if (member is null)
-            return Result<JsonElement>.Failure(
+            return Result<ExecuteGameActionResult>.Failure(
                 ExecuteGameActionErrors.MemberNotFound);
 
         // 3. Find game module
@@ -44,7 +44,7 @@ public sealed class ExecuteGameActionCommandHandler(
             m => m.TemplateKey == session.TemplateKey);
 
         if (gameModule is null)
-            return Result<JsonElement>.Failure(
+            return Result<ExecuteGameActionResult>.Failure(
                 ExecuteGameActionErrors.GameModuleNotFound);
 
         // 4. Map session members to game players
@@ -69,7 +69,7 @@ public sealed class ExecuteGameActionCommandHandler(
             command.Payload);
 
         if (gameActionResult.IsFailure)
-            return Result<JsonElement>.Failure(gameActionResult.Error);
+            return Result<ExecuteGameActionResult>.Failure(gameActionResult.Error);
 
         // 7. Update session state and save
         session.UpdateState(gameActionResult.Value.State);
@@ -87,9 +87,12 @@ public sealed class ExecuteGameActionCommandHandler(
             players);
 
         if (gameViewResult.IsFailure)
-            return Result<JsonElement>.Failure(gameViewResult.Error);
+            return Result<ExecuteGameActionResult>.Failure(gameViewResult.Error);
 
-        return Result<JsonElement>.Success(gameViewResult.Value);
+        return Result<ExecuteGameActionResult>.Success(
+            new ExecuteGameActionResult(
+                gameViewResult.Value,
+                session.Status));
     }
 }
 
