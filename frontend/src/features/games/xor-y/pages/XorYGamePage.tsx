@@ -2,8 +2,10 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { executeGameAction, getGameState } from "../../../../api/sessionsApi";
 import type { ExecuteGameActionResult } from "../../../sessions/types/ExecuteGameActionResult";
-import { QuestionView } from "../components/QuestionView";
-import { RevealView } from "../components/RevealView";
+import { HostQuestionView } from "../components/HostQuestionView";
+import { HostRevealView } from "../components/HostRevealView";
+import { PlayerQuestionView } from "../components/PlayerQuestionView";
+import { PlayerRevealView } from "../components/PlayerRevealView";
 import { Button } from "@mui/material";
 
 
@@ -21,11 +23,8 @@ export function XorYGamePage() {
         const token = accessToken;
 
         async function fetchGameState() {
-            const gameView = await getGameState(code, token);
-            setResult({
-                gameView,
-                sessionStatus: "InProgress"
-            });
+            const gameState = await getGameState(code, token);
+            setResult(gameState);
         }
 
         fetchGameState();
@@ -42,6 +41,7 @@ export function XorYGamePage() {
 
         setResult(result);
     }
+
     async function handleNextQuestion() {
         if (!sessionCode || !accessToken) return;
 
@@ -53,6 +53,19 @@ export function XorYGamePage() {
 
         setResult(result);
     }
+
+    async function handleSubmitAnswer(answer: "X" | "Y") {
+    if (!sessionCode || !accessToken) return;
+
+    const result = await executeGameAction(
+        sessionCode,
+        accessToken,
+        "SubmitAnswer",
+        { answer }
+    );
+
+    setResult(result);
+}
 
     if (!result) {
         return <div>Indlæser spillet...</div>;
@@ -79,7 +92,7 @@ export function XorYGamePage() {
     if ("question" in gameView) {
         if (gameView.isRevealed) {
             return (
-                <RevealView
+                <HostRevealView
                     optionX={gameView.optionX}
                     optionY={gameView.optionY}
                     correctAnswer={gameView.correctAnswer}
@@ -92,7 +105,7 @@ export function XorYGamePage() {
         }
 
         return (
-            <QuestionView
+            <HostQuestionView
                 question={gameView.question}
                 answeredCount={gameView.answeredCount}
                 totalPlayers={gameView.totalPlayers}
@@ -100,6 +113,24 @@ export function XorYGamePage() {
             />
         );
     }
+ if (gameView.isRevealed) {
+    return (
+        <PlayerRevealView
+            optionX={gameView.optionX}
+            optionY={gameView.optionY}
+            myAnswer={gameView.myAnswer}
+            correctAnswer={gameView.correctAnswer}
+            explanation={gameView.explanation}
+        />
+    );
+}
 
-    return <div>Spillet er i gang...</div>;
+return (
+    <PlayerQuestionView
+        optionX={gameView.optionX}
+        optionY={gameView.optionY}
+        myAnswer={gameView.myAnswer}
+        onSubmitAnswer={handleSubmitAnswer}
+    />
+);
 }

@@ -3,8 +3,6 @@ import type { CreateSessionResult } from "../features/sessions/types/CreateSessi
 import type { GetSessionResult } from "../features/sessions/types/GetSessionResult";
 import type { JoinSessionRequest } from "../features/sessions/types/JoinSessionRequest";
 import type { JoinSessionResult } from "../features/sessions/types/JoinSessionResult";
-import type { HostGameView } from "../features/games/xor-y/types/HostGameView";
-import type { PlayerGameView } from "../features/games/xor-y/types/PlayerGameView";
 import type { ExecuteGameActionResult } from "../features/sessions/types/ExecuteGameActionResult";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
@@ -85,7 +83,7 @@ export async function startSession(
 export async function getGameState(
     sessionCode: string,
     accessToken: string,
-): Promise<HostGameView | PlayerGameView> {
+): Promise<ExecuteGameActionResult> {
     const response = await fetch(
         `${API_BASE_URL}/sessions/${encodeURIComponent(sessionCode)}/game-state`,
         {
@@ -107,6 +105,8 @@ export async function executeGameAction(
     sessionCode: string,
     accessToken: string,
     action: string,
+    payload: Record<string, string> = {},
+
 ): Promise<ExecuteGameActionResult> {
     const response = await fetch(
         `${API_BASE_URL}/sessions/${encodeURIComponent(sessionCode)}/game-actions`,
@@ -118,7 +118,7 @@ export async function executeGameAction(
             },
             body: JSON.stringify({
                 action,
-                payload: {},
+                payload,
             }),
         },
     );

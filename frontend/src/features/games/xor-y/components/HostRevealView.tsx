@@ -1,6 +1,6 @@
 import { Button, Card, CardContent, Typography } from "@mui/material";
 
-interface RevealViewProps {
+interface HostRevealViewProps {
     optionX: string;
     optionY: string;
     correctAnswer: string | null;
@@ -10,7 +10,7 @@ interface RevealViewProps {
     onNextQuestion: () => void;
 }
 
-export function RevealView({
+export function HostRevealView({
     optionX,
     optionY,
     correctAnswer,
@@ -18,7 +18,7 @@ export function RevealView({
     answerCountX,
     answerCountY,
     onNextQuestion,
-}: RevealViewProps) {
+}: HostRevealViewProps) {
     const correctAnswerText = correctAnswer === "X"
         ? optionX
         : correctAnswer === "Y"

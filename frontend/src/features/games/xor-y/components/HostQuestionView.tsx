@@ -1,18 +1,18 @@
 import { Button, Card, CardContent, LinearProgress, Typography } from "@mui/material";
 
-interface QuestionViewProps {
+interface HostQuestionViewProps {
     question: string;
     answeredCount: number;
     totalPlayers: number;
     onRevealAnswer: () => void;
 }
 
-export function QuestionView({
+export function HostQuestionView({
     question,
     answeredCount,
     totalPlayers,
     onRevealAnswer,
-}: QuestionViewProps) {
+}: HostQuestionViewProps) {
     const progress = totalPlayers > 0
         ? (answeredCount / totalPlayers) * 100
         : 0;

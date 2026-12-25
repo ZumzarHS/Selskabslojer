@@ -1,5 +1,4 @@
-﻿using System.Text.Json;
-using Selskabslojer.Platform.Application.Abstractions.Games;
+﻿using Selskabslojer.Platform.Application.Abstractions.Games;
 using Selskabslojer.Platform.Application.Abstractions.Persistence;
 using Selskabslojer.Platform.Application.Abstractions.Security;
 using Selskabslojer.Platform.Application.Common.Results;
@@ -11,7 +10,7 @@ public sealed class GetGameStateQueryHandler(
     IEnumerable<IGameModule> gameModules,
     ISessionAccessTokenService accessTokenService)
 {
-    public async Task<Result<JsonElement>> Handle(
+    public async Task<Result<GetGameStateResult>> Handle(
         GetGameStateQuery query,
         CancellationToken cancellationToken = default) 
     {
@@ -21,11 +20,11 @@ public sealed class GetGameStateQueryHandler(
             cancellationToken);
 
         if (session is null)
-            return Result<JsonElement>.Failure(
+            return Result<GetGameStateResult>.Failure(
                 GetGameStateErrors.SessionNotFound);
 
         if (session.Status is not GameSessionStatus.InProgress and not GameSessionStatus.Completed)
-            return Result<JsonElement>.Failure(
+            return Result<GetGameStateResult>.Failure(
                 GetGameStateErrors.SessionNotInProgress);
 
         // 2. Authenticate member
@@ -34,8 +33,8 @@ public sealed class GetGameStateQueryHandler(
         var member = session.Members.FirstOrDefault(
             m => m.TokenHash == accessTokenHash);
             
-        if (member is null)    
-            return Result<JsonElement>.Failure(
+        if (member is null)
+            return Result<GetGameStateResult>.Failure(
                 GetGameStateErrors.MemberNotFound);
 
         // 3. Find game module
@@ -43,7 +42,7 @@ public sealed class GetGameStateQueryHandler(
             m => m.TemplateKey == session.TemplateKey);
 
         if (gameModule is null)
-            return Result<JsonElement>.Failure(
+            return Result<GetGameStateResult>.Failure(
                 GetGameStateErrors.GameModuleNotFound);
 
         // 4. Map session members to game players
@@ -66,9 +65,10 @@ public sealed class GetGameStateQueryHandler(
             players);
 
         if (gameViewResult.IsFailure)
-            return Result<JsonElement>.Failure(gameViewResult.Error);
+            return Result<GetGameStateResult>.Failure(gameViewResult.Error);
 
-        return Result<JsonElement>.Success(gameViewResult.Value);
+        return Result<GetGameStateResult>.Success(
+            new GetGameStateResult(gameViewResult.Value, session.Status));
     }
 }
 

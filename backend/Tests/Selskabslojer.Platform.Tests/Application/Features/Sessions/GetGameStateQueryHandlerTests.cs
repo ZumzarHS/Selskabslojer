@@ -5,6 +5,7 @@ using Selskabslojer.Platform.Domain.Entities;
 using Selskabslojer.Platform.Domain.Enums;
 using Selskabslojer.Platform.Tests.Fakes;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace Selskabslojer.Platform.Tests.Application.Features.Sessions;
 
@@ -24,9 +25,10 @@ public sealed class GetGameStateQueryHandlerTests
         // Assert
         Assert.True(result.IsSuccess);
 
+        Assert.Equal(GameSessionStatus.InProgress, result.Value.SessionStatus);
         Assert.Equal(
             "Test game view",
-            result.Value.GetProperty("message").GetString());
+            result.Value.GameView.GetProperty("message").GetString());
 
         var receivedPlayer = Assert.IsType<GamePlayer>(
             gameModule.ReceivedPlayer);
@@ -56,10 +58,22 @@ public sealed class GetGameStateQueryHandlerTests
         // Assert
         Assert.True(result.IsSuccess);
 
+        Assert.Equal(GameSessionStatus.Completed, result.Value.SessionStatus);
         Assert.Equal(
             "Test game view",
-            result.Value.GetProperty("message").GetString());
+            result.Value.GameView.GetProperty("message").GetString());
 
+        var response = JsonSerializer.SerializeToElement(
+            result.Value,
+            new JsonSerializerOptions(JsonSerializerDefaults.Web)
+            {
+                Converters = { new JsonStringEnumConverter() }
+            });
+
+        Assert.Equal("Completed", response.GetProperty("sessionStatus").GetString());
+        Assert.Equal(
+            "Test game view",
+            response.GetProperty("gameView").GetProperty("message").GetString());
         Assert.Equal(1, gameModule.GetGameViewCallCount);
     }
 
