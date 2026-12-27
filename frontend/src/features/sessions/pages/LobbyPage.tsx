@@ -15,6 +15,8 @@ import {
 import { useNavigate, useParams } from "react-router";
 import { getSession, startSession } from "../../../api/sessionsApi";
 import type { GetSessionResult } from "../types/GetSessionResult";
+import { connectToSession } from "../../../api/signalR";
+import type { HubConnection } from "@microsoft/signalr";
 
 export function LobbyPage() {
     const { sessionCode } = useParams();
@@ -44,6 +46,55 @@ export function LobbyPage() {
         }
 
         loadSession();
+    }, [sessionCode]);
+
+    useEffect(() => {
+        if (!sessionCode) return;
+
+        let connection: HubConnection | null = null;
+        let cancelled = false;
+
+        async function connect() {
+            const accessToken = sessionStorage.getItem("sessionAccessToken");
+
+            if (!accessToken) return;
+
+            try {
+                const newConnection = await connectToSession(
+                    sessionCode!,
+                    accessToken,
+                );
+
+                if (cancelled) {
+                    await newConnection.stop();
+                    return;
+                }
+
+                // Listen for changes to the session.
+                newConnection.on("SessionUpdated", async () => {
+                    try {
+                        const updatedSession = await getSession(sessionCode!);
+                        setSession(updatedSession);
+                    } catch (error) {
+                        console.error("Kunne ikke opdatere sessionen:", error);
+                    }
+                });
+
+                connection = newConnection;
+            } catch (error) {
+                console.error("Kunne ikke oprette SignalR-forbindelse:", error);
+            }
+        }
+
+        connect();
+
+        return () => {
+            cancelled = true;
+
+            if (connection) {
+                void connection.stop();
+            }
+        };
     }, [sessionCode]);
 
     if (isLoading) {

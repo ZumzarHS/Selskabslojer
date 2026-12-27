@@ -6,6 +6,7 @@ using Selskabslojer.Api.Endpoints.Sessions.GetSession;
 using Selskabslojer.Api.Endpoints.Sessions.JoinSession;
 using Selskabslojer.Api.Endpoints.Sessions.StartSession;
 using Selskabslojer.Api.Games;
+using Selskabslojer.Api.Hubs;
 using Selskabslojer.Games.XorY;
 using Selskabslojer.Games.XorY.SeedData;
 using Selskabslojer.Platform.Application;
@@ -22,6 +23,7 @@ builder.Services.AddOpenApi();
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+builder.Services.AddSignalR();
 
 var allowedOrigins = builder.Configuration
     .GetSection("Cors:AllowedOrigins")
@@ -34,7 +36,8 @@ builder.Services.AddCors(options =>
         policy
             .WithOrigins(allowedOrigins)
             .AllowAnyHeader()
-            .AllowAnyMethod();
+            .AllowAnyMethod()
+            .AllowCredentials();
     });
 });
 
@@ -65,6 +68,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseCors("Frontend");
+app.MapHub<GameHub>("/hubs/games");
 
 app.MapCreateSessionEndpoint();
 app.MapJoinSessionEndpoint();

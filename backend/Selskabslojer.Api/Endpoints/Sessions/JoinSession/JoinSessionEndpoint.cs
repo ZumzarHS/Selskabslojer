@@ -1,4 +1,6 @@
-﻿using Selskabslojer.Api.Common;
+﻿using Microsoft.AspNetCore.SignalR;
+using Selskabslojer.Api.Common;
+using Selskabslojer.Api.Hubs;
 using Selskabslojer.Platform.Application.Features.Sessions.JoinSession;
 
 namespace Selskabslojer.Api.Endpoints.Sessions.JoinSession;
@@ -16,6 +18,7 @@ public static class JoinSessionEndpoint
         string sessionCode,
         JoinSessionRequest request,
         JoinSessionCommandHandler handler,
+        IHubContext<GameHub> hubContext,
         CancellationToken ct)
     {
         var command = new JoinSessionCommand(
@@ -26,6 +29,10 @@ public static class JoinSessionEndpoint
 
         if (result.IsFailure)
             return result.ToProblemDetails();
+
+        await hubContext.Clients
+            .Group(sessionCode.Trim().ToUpperInvariant())
+            .SendAsync("SessionUpdated", cancellationToken: ct);
 
         return Results.Ok(result.Value);
     }
