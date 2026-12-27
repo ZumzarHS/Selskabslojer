@@ -75,6 +75,9 @@ export function LobbyPage() {
                     try {
                         const updatedSession = await getSession(sessionCode!);
                         setSession(updatedSession);
+                        if (updatedSession.status === "InProgress") {
+                            navigate(`/sessions/${sessionCode}/${updatedSession.templateKey}`);
+                        }
                     } catch (error) {
                         console.error("Kunne ikke opdatere sessionen:", error);
                     }

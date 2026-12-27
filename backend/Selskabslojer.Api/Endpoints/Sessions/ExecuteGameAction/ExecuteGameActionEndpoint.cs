@@ -1,4 +1,6 @@
-﻿using Selskabslojer.Api.Common;
+﻿using Microsoft.AspNetCore.SignalR;
+using Selskabslojer.Api.Common;
+using Selskabslojer.Api.Hubs;
 using Selskabslojer.Platform.Application.Features.Sessions.ExecuteGameAction;
 using System.Text.Json;
 
@@ -18,6 +20,7 @@ public static class ExecuteGameActionEndpoint
         HttpContext httpContext,
         ExecuteGameActionCommandHandler handler,
         ExecuteGameActionRequest request,
+        IHubContext<GameHub> hubContext,
         CancellationToken ct)
     {
         var authorizationHeader =
@@ -48,6 +51,10 @@ public static class ExecuteGameActionEndpoint
 
         if (result.IsFailure)
             return result.ToProblemDetails();
+
+        await hubContext.Clients
+            .Group(sessionCode.Trim().ToUpperInvariant())
+            .SendAsync("GameUpdated", cancellationToken: ct);
 
         return Results.Ok(result.Value);
     }

@@ -7,6 +7,8 @@ import { HostRevealView } from "../components/HostRevealView";
 import { PlayerQuestionView } from "../components/PlayerQuestionView";
 import { PlayerRevealView } from "../components/PlayerRevealView";
 import { Button } from "@mui/material";
+import { connectToSession } from "../../../../api/signalR";
+import type { HubConnection } from "@microsoft/signalr";
 
 
 export function XorYGamePage() {
@@ -28,6 +30,50 @@ export function XorYGamePage() {
         }
 
         fetchGameState();
+    }, [sessionCode, accessToken]);
+
+    useEffect(() => {
+        if (!sessionCode || !accessToken) return;
+
+        let connection: HubConnection | null = null;
+        let cancelled = false;
+
+        async function connect() {
+            try {
+                const newConnection = await connectToSession(
+                    sessionCode!,
+                    accessToken!,
+                );
+
+                if (cancelled) {
+                    await newConnection.stop();
+                    return;
+                }
+
+                newConnection.on("GameUpdated", async () => {
+                    const updatedState = await getGameState(
+                        sessionCode!,
+                        accessToken!,
+                    );
+
+                    setResult(updatedState);
+                });
+
+                connection = newConnection;
+            } catch (error) {
+                console.error("Kunne ikke oprette SignalR-forbindelse:", error);
+            }
+        }
+
+        connect();
+
+        return () => {
+            cancelled = true;
+
+            if (connection) {
+                void connection.stop();
+            }
+        };
     }, [sessionCode, accessToken]);
 
     async function handleRevealAnswer() {
@@ -55,17 +101,17 @@ export function XorYGamePage() {
     }
 
     async function handleSubmitAnswer(answer: "X" | "Y") {
-    if (!sessionCode || !accessToken) return;
+        if (!sessionCode || !accessToken) return;
 
-    const result = await executeGameAction(
-        sessionCode,
-        accessToken,
-        "SubmitAnswer",
-        { answer }
-    );
+        const result = await executeGameAction(
+            sessionCode,
+            accessToken,
+            "SubmitAnswer",
+            { answer }
+        );
 
-    setResult(result);
-}
+        setResult(result);
+    }
 
     if (!result) {
         return <div>Indlæser spillet...</div>;
@@ -113,24 +159,24 @@ export function XorYGamePage() {
             />
         );
     }
- if (gameView.isRevealed) {
+    if (gameView.isRevealed) {
+        return (
+            <PlayerRevealView
+                optionX={gameView.optionX}
+                optionY={gameView.optionY}
+                myAnswer={gameView.myAnswer}
+                correctAnswer={gameView.correctAnswer}
+                explanation={gameView.explanation}
+            />
+        );
+    }
+
     return (
-        <PlayerRevealView
+        <PlayerQuestionView
             optionX={gameView.optionX}
             optionY={gameView.optionY}
             myAnswer={gameView.myAnswer}
-            correctAnswer={gameView.correctAnswer}
-            explanation={gameView.explanation}
+            onSubmitAnswer={handleSubmitAnswer}
         />
     );
-}
-
-return (
-    <PlayerQuestionView
-        optionX={gameView.optionX}
-        optionY={gameView.optionY}
-        myAnswer={gameView.myAnswer}
-        onSubmitAnswer={handleSubmitAnswer}
-    />
-);
 }

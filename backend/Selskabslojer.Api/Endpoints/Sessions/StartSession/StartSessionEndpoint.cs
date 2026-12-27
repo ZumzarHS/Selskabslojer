@@ -1,4 +1,6 @@
-﻿using Selskabslojer.Api.Common;
+﻿using Microsoft.AspNetCore.SignalR;
+using Selskabslojer.Api.Common;
+using Selskabslojer.Api.Hubs;
 using Selskabslojer.Platform.Application.Features.Sessions.StartSession;
 
 namespace Selskabslojer.Api.Endpoints.Sessions.StartSession;
@@ -15,6 +17,7 @@ public static class StartSessionEndpoint
         string sessionCode,
         HttpContext httpContext,
         StartSessionCommandHandler handler,
+        IHubContext<GameHub> hubContext,
         CancellationToken ct)
     {
         var authorizationHeader = httpContext.Request.Headers.Authorization.ToString();
@@ -38,6 +41,10 @@ public static class StartSessionEndpoint
 
         if (result.IsFailure)
             return result.ToProblemDetails();
+
+        await hubContext.Clients
+            .Group(sessionCode.Trim().ToUpperInvariant())
+            .SendAsync("SessionUpdated", cancellationToken: ct);
 
         return Results.Ok();
     }
