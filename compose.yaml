@@ -5,7 +5,17 @@ services:
       context: .
       dockerfile: Dockerfile
     container_name: selskabslojer-api
-    ports:
-      - "8080:8080"
     env_file:
       - .env
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: selskabslojer-frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
