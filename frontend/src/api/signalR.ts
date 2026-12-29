@@ -3,13 +3,11 @@ import {
     type HubConnection,
 } from "@microsoft/signalr";
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
-
 export async function connectToSession(
     sessionCode: string,
     accessToken: string,
 ): Promise<HubConnection> {
-    const hubUrl = new URL("/hubs/games", API_BASE_URL).toString();
+    const hubUrl = new URL("/hubs/games", window.location.origin).toString();
 
     const connection = new HubConnectionBuilder()
         .withUrl(hubUrl)
