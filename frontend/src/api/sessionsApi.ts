@@ -4,13 +4,12 @@ import type { GetSessionResult } from "../features/sessions/types/GetSessionResu
 import type { JoinSessionRequest } from "../features/sessions/types/JoinSessionRequest";
 import type { JoinSessionResult } from "../features/sessions/types/JoinSessionResult";
 import type { ExecuteGameActionResult } from "../features/sessions/types/ExecuteGameActionResult";
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+import { API_URL } from "../api/apiConfig";
 
 export async function createSession(
     request: CreateSessionRequest,
 ): Promise<CreateSessionResult> {
-    const response = await fetch(`${API_BASE_URL}/sessions`, {
+    const response = await fetch(`${API_URL}/sessions`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -28,7 +27,7 @@ export async function createSession(
 export async function getSession(
     sessionCode: string,
 ): Promise<GetSessionResult> {
-    const response = await fetch(`${API_BASE_URL}/sessions/${encodeURIComponent(sessionCode)}`,
+    const response = await fetch(`${API_URL}/sessions/${encodeURIComponent(sessionCode)}`,
     );
 
     if (!response.ok) {
@@ -43,7 +42,7 @@ export async function joinSession(
     request: JoinSessionRequest,
 ): Promise<JoinSessionResult> {
     const response = await fetch(
-        `${API_BASE_URL}/sessions/${encodeURIComponent(sessionCode)}/join`,
+        `${API_URL}/sessions/${encodeURIComponent(sessionCode)}/join`,
         {
             method: "POST",
             headers: {
@@ -65,7 +64,7 @@ export async function startSession(
     accessToken: string,
 ): Promise<void> {
     const response = await fetch(
-        `${API_BASE_URL}/sessions/${encodeURIComponent(sessionCode)}/start`,
+        `${API_URL}/sessions/${encodeURIComponent(sessionCode)}/start`,
         {
             method: "POST",
             headers: {
@@ -85,7 +84,7 @@ export async function getGameState(
     accessToken: string,
 ): Promise<ExecuteGameActionResult> {
     const response = await fetch(
-        `${API_BASE_URL}/sessions/${encodeURIComponent(sessionCode)}/game-state`,
+        `${API_URL}/sessions/${encodeURIComponent(sessionCode)}/game-state`,
         {
             method: "GET",
             headers: {
@@ -109,7 +108,7 @@ export async function executeGameAction(
 
 ): Promise<ExecuteGameActionResult> {
     const response = await fetch(
-        `${API_BASE_URL}/sessions/${encodeURIComponent(sessionCode)}/game-actions`,
+        `${API_URL}/sessions/${encodeURIComponent(sessionCode)}/game-actions`,
         {
             method: "POST",
             headers: {

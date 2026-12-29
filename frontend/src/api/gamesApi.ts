@@ -1,9 +1,8 @@
 import type { Game } from "../features/games/types/Game";
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+import { API_URL } from "../api/apiConfig";
 
 export async function getGames(): Promise<Game[]> {
-  const response = await fetch(`${API_BASE_URL}/games`);
+  const response = await fetch(`${API_URL}/games`);
 
   if (!response.ok) {
     throw new Error("Kunne ikke hente spillene.");

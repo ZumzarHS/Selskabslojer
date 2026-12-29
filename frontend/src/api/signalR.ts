@@ -2,12 +2,15 @@ import {
     HubConnectionBuilder,
     type HubConnection,
 } from "@microsoft/signalr";
+import { SIGNALR_URL } from "../api/apiConfig";
 
 export async function connectToSession(
     sessionCode: string,
     accessToken: string,
 ): Promise<HubConnection> {
-    const hubUrl = new URL("/hubs/games", window.location.origin).toString();
+    const hubUrl = SIGNALR_URL.startsWith("/")
+        ? new URL(SIGNALR_URL, window.location.origin).toString()
+        : SIGNALR_URL;
 
     const connection = new HubConnectionBuilder()
         .withUrl(hubUrl)
