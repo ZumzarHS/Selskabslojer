@@ -56,7 +56,7 @@ builder.Services.AddScoped<IGameModule, XorYGameModule>();
 
 var app = builder.Build();
 
-await app.Services.SeedPlatformDataAsync([XorYGameSeed.Create()]);
+await app.Services.SeedPlatformDataAsync(XorYGameSeed.Create());
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
