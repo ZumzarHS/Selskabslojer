@@ -45,13 +45,12 @@ public class XorYGameSeedTests
 
         Assert.True(questions.GetArrayLength() >= 2);
 
-        var firstQuestion = questions[0];
+        var question = questions.EnumerateArray()
+            .Single(q => q.GetProperty("text").GetString() ==
+                "De har gjort mig mere hård. Ikke indeni. Men i debatterne.");
 
-        Assert.Equal(
-            "De har gjort mig mere hård. Ikke indeni. Men i debatterne.",
-            firstQuestion.GetProperty("text").GetString());
-        Assert.Equal("Y", firstQuestion.GetProperty("correctAnswer").GetString());
-        Assert.Equal("Nytårstalen 2026", firstQuestion.GetProperty("explanation").GetString());
+        Assert.Equal("Y", question.GetProperty("correctAnswer").GetString());
+        Assert.Equal("Nytårstalen 2026", question.GetProperty("explanation").GetString());
     }
 
     [Fact]
